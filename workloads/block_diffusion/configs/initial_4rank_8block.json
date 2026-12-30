@@ -2,7 +2,6 @@
   "ranks": 4,
   "blocks": 8,
   "sequence_tokens": 8192,
-  "hidden_dimension": 1024,
   "bytes_per_element": 2,
   "element_format": "BF16",
   "network": {
@@ -10,5 +9,6 @@
     "bandwidth_GBps": 50,
     "latency_ns": 500
   },
-  "notes": "Small synthetic communication-characterization case; not a reproduction of the paper's hardware experiments."
+  "notes": "Synthetic test case. kv_projection_width is the aggregate K/V feature width used for payload accounting, not a complete model architecture or hardware reproduction.",
+  "kv_projection_width": 1024
 }
