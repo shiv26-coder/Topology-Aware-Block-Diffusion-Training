@@ -2,9 +2,9 @@
 
 ## Objective
 
-This experiment begins characterizing the attention communication requirements of block-parallel diffusion training. It compares a Context Parallelism (CP) communication abstraction against Context-Sharded Block Parallelism (CSBP) using the same simulated resources and network configuration.
+This experiment begins characterising the attention communication requirements of block-parallel diffusion training. It compares a Context Parallelism (CP) communication abstraction against Context-Sharded Block Parallelism (CSBP) using the same simulated resources and network configuration.
 
-This is a **communication-only, serialized attention-exchange experiment**. It is not a complete training iteration benchmark.
+This is a **communication-only, serialised attention-exchange experiment**. It is not a complete training iteration benchmark.
 
 ## Configuration
 
@@ -53,7 +53,7 @@ The CSBP communication-only run is 49.69% lower than the CP run in this configur
 
 ## Interpretation
 
-The result is consistent with the modeled payload difference: CSBP communicates the clean K/V representation, while the CP abstraction communicates the combined clean and corrupted representation. Both collective input sizes are half as large in the CSBP trace, and the measured serialized communication completion time is correspondingly close to half.
+The result is consistent with the modelled payload difference: CSBP communicates the clean K/V representation, while the CP abstraction communicates the combined clean and corrupted representation. Both collective input sizes are half as large in the CSBP trace, and the measured serialised communication completion time is correspondingly close to half.
 
 This is evidence for the communication model under this specific configuration. It does **not** establish a 49.69% reduction in full training iteration time.
 
@@ -61,13 +61,9 @@ This is evidence for the communication model under this specific configuration. 
 
 - Attention computation is not included.
 - BP has not yet been simulated with its replicated clean-prefix computation and memory costs.
-- No parameter-gradient synchronization or optimizer work is included.
-- Communication and computation are not overlapped; the two collective nodes are serialized.
+- No parameter-gradient synchronisation or optimiser work is included.
+- Communication and computation are not overlapped; the two collective nodes are serialised.
 - The CP trace is a collective-level abstraction of context-parallel K/V exchange, not a kernel-faithful Ring Attention implementation.
 - The result is from ASTRA-Sim's analytical backend, not physical GPU/NCCL measurements.
 
-## Next experiment
 
-Add a documented compute model for CP, BP and CSBP; represent the legal dependencies of local corrupted-block attention, clean-context attention and clean K/V gradient accumulation; then compare serialized and overlapped schedules. Only after that should we report an attention-subgraph iteration proxy. A full training-iteration model will additionally require parameter-gradient synchronization and other required training steps.
-
-The next optimization experiments will compare supported collective algorithms and rank/block mappings while keeping workload semantics and resource assumptions fixed.
