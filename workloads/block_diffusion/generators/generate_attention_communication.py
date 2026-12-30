@@ -198,22 +198,22 @@ def make_plan(config: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def write_collective_node(
+def write_collective_trace(
     output_path: Path,
     rank: int,
-    collective_type: int,
-    collective_name: str,
-    comm_size_bytes: int,
-    dependency: int | None,
+    strategy_name: str,
+    forward_size_bytes: int,
+    backward_size_bytes: int,
 ) -> None:
-    # Import only when actual .et generation is requested. This allows
-    # --plan-only validation outside the ASTRA-Sim container.
+    """Write both communication phases to one rank-specific Chakra ET file."""
     try:
         from extern.graph_frontend.chakra.schema.protobuf.et_def_pb2 import (
+            ALL_GATHER,
+            REDUCE_SCATTER,
+            COMM_COLL_NODE,
             AttributeProto as ChakraAttr,
             GlobalMetadata,
             Node as ChakraNode,
-            COMM_COLL_NODE,
         )
         from extern.graph_frontend.chakra.src.third_party.utils.protolib import (
             encodeMessage as encode_message,
@@ -225,38 +225,38 @@ def write_collective_node(
             "PYTHONPATH. See workloads/block_diffusion/README.md."
         ) from exc
 
-    node_id = 1 if dependency is None else dependency + 1
-    node = ChakraNode()
-    node.id = node_id
-    node.name = f"{collective_name}_rank_{rank}"
-    node.type = COMM_COLL_NODE
-    if dependency is not None:
-        node.ctrl_deps.append(dependency)
-    node.attr.append(ChakraAttr(name="is_cpu_op", bool_val=False))
-    node.attr.append(
-        ChakraAttr(name="comm_type", int64_val=collective_type)
-    )
-    node.attr.append(
-        ChakraAttr(name="comm_size", int64_val=comm_size_bytes)
+    forward_node = ChakraNode()
+    forward_node.id = 1
+    forward_node.name = f"{strategy_name}_forward_all_gather_rank_{rank}"
+    forward_node.type = COMM_COLL_NODE
+    forward_node.attr.append(ChakraAttr(name="is_cpu_op", bool_val=False))
+    forward_node.attr.append(ChakraAttr(name="comm_type", int64_val=ALL_GATHER))
+    forward_node.attr.append(
+        ChakraAttr(name="comm_size", int64_val=forward_size_bytes)
     )
 
+    backward_node = ChakraNode()
+    backward_node.id = 2
+    backward_node.name = f"{strategy_name}_backward_reduce_scatter_rank_{rank}"
+    backward_node.type = COMM_COLL_NODE
+    backward_node.ctrl_deps.append(1)
+    backward_node.attr.append(ChakraAttr(name="is_cpu_op", bool_val=False))
+    backward_node.attr.append(
+        ChakraAttr(name="comm_type", int64_val=REDUCE_SCATTER)
+    )
+    backward_node.attr.append(
+        ChakraAttr(name="comm_size", int64_val=backward_size_bytes)
+    )
+
+    # Write the metadata and both operation nodes once. Opening this file
+    # only once prevents the backward node from overwriting the forward node.
     with output_path.open("wb") as trace:
         encode_message(trace, GlobalMetadata(version="0.0.4"))
-        encode_message(trace, node)
+        encode_message(trace, forward_node)
+        encode_message(trace, backward_node)
 
 
 def generate_strategy_traces(plan: dict[str, Any], output_dir: Path) -> None:
-    try:
-        from extern.graph_frontend.chakra.schema.protobuf.et_def_pb2 import (
-            ALL_GATHER,
-            REDUCE_SCATTER,
-        )
-    except ImportError as exc:
-        raise RuntimeError(
-            "Could not import ASTRA-Sim's Chakra enums. Run from the "
-            "ASTRA-Sim repository/container."
-        ) from exc
-
     ranks = int(plan["config"]["ranks"])
     strategy_root = output_dir / "traces"
 
@@ -270,33 +270,18 @@ def generate_strategy_traces(plan: dict[str, Any], output_dir: Path) -> None:
         backward_size = int(strategy["backward"]["per_rank_input_buffer_bytes"])
 
         for rank in range(ranks):
-            trace_prefix = Path(f"{prefix}.{rank}.et")
-            write_collective_node(
-                trace_prefix,
+            trace_path = Path(f"{prefix}.{rank}.et")
+            write_collective_trace(
+                trace_path,
                 rank,
-                ALL_GATHER,
-                f"{name}_forward_all_gather",
+                name,
                 forward_size,
-                dependency=None,
-            )
-
-            # The second node represents the backward collective and is
-            # ordered after the forward collective in this first, serial
-            # communication-only trace. A later schedule model will add
-            # explicit compute nodes and overlap experiments.
-            write_collective_node(
-                trace_prefix,
-                rank,
-                REDUCE_SCATTER,
-                f"{name}_backward_reduce_scatter",
                 backward_size,
-                dependency=1,
             )
 
-    # BP is intentionally represented in the manifest only for this
-    # communication-only milestone: it has no attention K/V collective.
-    # Its compute and memory costs will be added to the next model version.
-
+    # BP is represented in the manifest only for this communication-only
+    # milestone: it has no cross-rank attention K/V collective. Its clean-prefix
+    # compute and memory costs will be added to the next model version.
 
 def main() -> int:
     parser = argparse.ArgumentParser(
