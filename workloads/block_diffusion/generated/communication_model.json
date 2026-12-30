@@ -1,0 +1,141 @@
+{
+  "model": "block_diffusion_attention_communication",
+  "version": 1,
+  "status": "communication-only abstraction; not a full training iteration",
+  "config": {
+    "ranks": 4,
+    "blocks": 8,
+    "sequence_tokens": 8192,
+    "bytes_per_element": 2,
+    "element_format": "BF16",
+    "network": {
+      "topology": "Ring",
+      "bandwidth_GBps": 50,
+      "latency_ns": 500
+    },
+    "notes": "Synthetic test case. kv_projection_width is the aggregate K/V feature width used for payload accounting, not a complete model architecture or hardware reproduction.",
+    "kv_projection_width": 1024
+  },
+  "derived": {
+    "tokens_per_block": 1024,
+    "clean_kv_total_bytes": 33554432,
+    "combined_clean_corrupted_kv_total_bytes": 67108864,
+    "clean_kv_total_MiB": 32.0,
+    "combined_clean_corrupted_kv_total_MiB": 64.0,
+    "clean_kv_shard_per_rank_bytes": 8388608,
+    "combined_kv_shard_per_rank_bytes": 16777216,
+    "clean_kv_shard_per_rank_MiB": 8.0,
+    "combined_kv_shard_per_rank_MiB": 16.0,
+    "kv_projection_width": 1024
+  },
+  "strategies": {
+    "context_parallelism": {
+      "description": "Token-position sharding of the concatenated clean and corrupted length-2L representation. This collective-level abstraction models exchange of both clean and corrupted K/V.",
+      "forward": {
+        "collective": "ALL_GATHER",
+        "per_rank_input_bytes": 16777216
+      },
+      "backward": {
+        "collective": "REDUCE_SCATTER",
+        "per_rank_input_buffer_bytes": 67108864
+      },
+      "attention_kv_cross_rank_bytes_notional": {
+        "forward_shard_input_per_rank": 16777216,
+        "backward_gradient_input_buffer_per_rank": 67108864
+      }
+    },
+    "block_parallelism": {
+      "description": "Complete corrupted target blocks are assigned to ranks. Corrupted K/V and their gradients stay local. Clean prefixes are reused locally but can be replicated between ranks.",
+      "forward": null,
+      "backward": null,
+      "block_assignment": {
+        "0": [
+          1,
+          8
+        ],
+        "1": [
+          2,
+          7
+        ],
+        "2": [
+          3,
+          6
+        ],
+        "3": [
+          4,
+          5
+        ]
+      },
+      "per_rank_max_clean_prefix_tokens": {
+        "0": 7168,
+        "1": 6144,
+        "2": 5120,
+        "3": 4096
+      },
+      "attention_kv_cross_rank_bytes_notional": {
+        "forward": 0,
+        "backward": 0
+      }
+    },
+    "context_sharded_block_parallelism": {
+      "description": "Complete corrupted blocks are assigned with dual-end pairing. The shared clean sequence is sharded with the matching early/late pairing. Only clean K/V and clean K/V gradients participate in attention collectives.",
+      "forward": {
+        "collective": "ALL_GATHER",
+        "per_rank_input_bytes": 8388608
+      },
+      "backward": {
+        "collective": "REDUCE_SCATTER",
+        "per_rank_input_buffer_bytes": 33554432
+      },
+      "block_assignment": {
+        "0": [
+          1,
+          8
+        ],
+        "1": [
+          2,
+          7
+        ],
+        "2": [
+          3,
+          6
+        ],
+        "3": [
+          4,
+          5
+        ]
+      },
+      "clean_shard_assignment_by_rank": {
+        "0": [
+          1,
+          8
+        ],
+        "1": [
+          2,
+          7
+        ],
+        "2": [
+          3,
+          6
+        ],
+        "3": [
+          4,
+          5
+        ]
+      },
+      "clean_tokens_per_rank": 2048,
+      "attention_kv_cross_rank_bytes_notional": {
+        "forward_shard_input_per_rank": 8388608,
+        "backward_gradient_input_buffer_per_rank": 33554432
+      }
+    }
+  },
+  "limitations": [
+    "No attention compute durations are included yet.",
+    "No parameter-gradient or optimizer communication is included.",
+    "No computation/communication overlap is included in these traces.",
+    "BP has no cross-rank attention K/V collective, but replicated clean-prefix compute and memory are not free.",
+    "AllGather/ReduceScatter are collective-level abstractions of context-parallel K/V exchange, not a kernel-faithful Ring Attention trace.",
+    "Reported collective input sizes are not total physical network bytes; ASTRA-Sim computes transfer behavior from the selected algorithm and topology."
+  ]
+}
