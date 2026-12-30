@@ -37,7 +37,7 @@ These are modelling targets, not assumptions that every implementation uses ever
 
 1. **Verify the reference algorithm.** Record the exact block-diffusion algorithm, block assignment, forward/backward dependencies, and communication semantics from the selected research paper before encoding them.
 2. **Establish baselines.** Build reproducible dense Transformer and MoE communication traces, followed by block-diffusion baselines such as Block Parallelism and Context-Sharded Block Parallelism where supported by the reference method.
-3. ** Characterise traffic.** Measure bytes transferred, message sizes/counts, per-rank communication, collective duration, and dependency-induced waiting.
+3. **Characterise traffic.** Measure bytes transferred, message sizes/counts, per-rank communication, collective duration, and dependency-induced waiting.
 4. **Model topologies.** Compare supported ASTRA-Sim network configurations under documented link bandwidth and latency assumptions.
 5. **Optimize placement and communication.** Evaluate topology-aware rank/block/expert placement, collective choices, and dependency-aware schedules.
 6. **Evaluate overlap and scaling.** Compare serialised and overlapped schedules, then vary GPU count, workload size, and network parameters.
