@@ -18,7 +18,7 @@ The execution semantics follow Sections 3–4 and Appendix C of [Block Paralleli
 - sequence length 8,192;
 - aggregate K/V projection width 1,024;
 - BF16 payload (2 bytes per element);
-- Ring network, 50 GB/s, 500 ns.
+- Ring network, 50 GB/s, 500 ns (use ASTRA-Sim's `Ring_4npus.yml`).
 
 These are synthetic test settings for validating the communication model. They are not the paper's model or hardware configuration.
 
