@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,7 +27,7 @@ def load_config(path: Path) -> dict[str, Any]:
         "ranks",
         "blocks",
         "sequence_tokens",
-        "hidden_dimension",
+        "kv_projection_width",
         "bytes_per_element",
     )
     missing = [key for key in required if key not in config]
@@ -38,7 +37,7 @@ def load_config(path: Path) -> dict[str, Any]:
     ranks = int(config["ranks"])
     blocks = int(config["blocks"])
     sequence_tokens = int(config["sequence_tokens"])
-    hidden_dimension = int(config["hidden_dimension"])
+    kv_width = int(config["kv_projection_width"])
     element_bytes = int(config["bytes_per_element"])
 
     if ranks < 2:
@@ -52,8 +51,8 @@ def load_config(path: Path) -> dict[str, Any]:
         )
     if sequence_tokens <= 0 or sequence_tokens % blocks != 0:
         raise ValueError("sequence_tokens must be positive and divisible by blocks")
-    if hidden_dimension <= 0 or element_bytes <= 0:
-        raise ValueError("hidden_dimension and bytes_per_element must be positive")
+    if kv_width <= 0 or element_bytes <= 0:
+        raise ValueError("kv_projection_width and bytes_per_element must be positive")
 
     return config
 
@@ -80,13 +79,13 @@ def make_plan(config: dict[str, Any]) -> dict[str, Any]:
     ranks = int(config["ranks"])
     blocks = int(config["blocks"])
     sequence_tokens = int(config["sequence_tokens"])
-    hidden = int(config["hidden_dimension"])
+    kv_width = int(config["kv_projection_width"])
     element_bytes = int(config["bytes_per_element"])
     tokens_per_block = sequence_tokens // blocks
 
     # One K and one V tensor. The clean copy has L tokens; the BDLM
     # reference representation also contains one corrupted copy of length L.
-    clean_kv_bytes = 2 * sequence_tokens * hidden * element_bytes
+    clean_kv_bytes = 2 * sequence_tokens * kv_width * element_bytes
     combined_kv_bytes = 2 * (2 * sequence_tokens) * hidden * element_bytes
 
     clean_shard_bytes = clean_kv_bytes // ranks
@@ -158,7 +157,8 @@ def make_plan(config: dict[str, Any]) -> dict[str, Any]:
                 "per_rank_input_buffer_bytes": clean_kv_bytes,
             },
             "block_assignment": block_assignment,
-            "clean_shard_assignment_by_block": clean_shard_assignment,
+            "clean_shard_assignment_by_rank": clean_shard_assignment,
+            "clean_tokens_per_rank": sequence_tokens // ranks,
             "attention_kv_cross_rank_bytes_notional": {
                 "forward_shard_input_per_rank": clean_shard_bytes,
                 "backward_gradient_input_buffer_per_rank": clean_kv_bytes,
@@ -181,6 +181,7 @@ def make_plan(config: dict[str, Any]) -> dict[str, Any]:
             "combined_kv_shard_per_rank_bytes": combined_shard_bytes,
             "clean_kv_shard_per_rank_MiB": mib(clean_shard_bytes),
             "combined_kv_shard_per_rank_MiB": mib(combined_shard_bytes),
+            "kv_projection_width": kv_width,
         },
         "strategies": strategies,
         "limitations": [
@@ -347,6 +348,14 @@ def main() -> int:
         print(
             "CSBP AllGather input per rank: "
             f"{mib(plan['strategies']['context_sharded_block_parallelism']['forward']['per_rank_input_bytes'])} MiB"
+        )
+        print(
+            "CP ReduceScatter input buffer per rank: "
+            f"{mib(plan['strategies']['context_parallelism']['backward']['per_rank_input_buffer_bytes'])} MiB"
+        )
+        print(
+            "CSBP ReduceScatter input buffer per rank: "
+            f"{mib(plan['strategies']['context_sharded_block_parallelism']['backward']['per_rank_input_buffer_bytes'])} MiB"
         )
         print("BP attention K/V collective input: 0 bytes (attention exchange only)")
         if args.plan_only:
