@@ -86,7 +86,7 @@ def make_plan(config: dict[str, Any]) -> dict[str, Any]:
     # One K and one V tensor. The clean copy has L tokens; the BDLM
     # reference representation also contains one corrupted copy of length L.
     clean_kv_bytes = 2 * sequence_tokens * kv_width * element_bytes
-    combined_kv_bytes = 2 * (2 * sequence_tokens) * hidden * element_bytes
+    combined_kv_bytes = 2 * (2 * sequence_tokens) * kv_width * element_bytes
 
     clean_shard_bytes = clean_kv_bytes // ranks
     combined_shard_bytes = combined_kv_bytes // ranks
