@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Build products
+build/
+dist/
+*.o
+*.a
+*.so
+
+# Experiment outputs (keep curated results, not bulky raw dumps)
+results/raw/
+results/tmp/
+*.log
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
