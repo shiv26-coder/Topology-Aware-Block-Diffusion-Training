@@ -1,0 +1,23 @@
+{
+  "ranks": 4,
+  "blocks": 8,
+  "sequence_tokens": 8192,
+  "kv_projection_width": 1024,
+  "bytes_per_element": 2,
+  "element_format": "BF16",
+  "compute_model": {
+    "microseconds_per_million_attention_pairs": 50,
+    "backward_multiplier": 2,
+    "loss_duration_micros": 5,
+    "attention_merge_duration_micros": 2,
+    "status": "provisional synthetic timing scenario for validating the execution DAG; calibrate against target GPU measurements before using for performance claims"
+  },
+  "network": {
+    "topology": "Ring",
+    "bandwidth_GBps": 50,
+    "latency_ns": 500,
+    "system_configuration": "Ring_4chunks.json",
+    "network_configuration": "Ring_4npus.yml"
+  },
+  "notes": "Small synthetic attention-subgraph model. Not a complete Transformer layer, full training iteration, or reproduction of the paper's H100/H200 experiments."
+}
