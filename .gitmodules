@@ -1,0 +1,3 @@
+[submodule "dependencies/astra-sim"]
+	path = dependencies/astra-sim
+	url = https://github.com/astra-sim/astra-sim.git
