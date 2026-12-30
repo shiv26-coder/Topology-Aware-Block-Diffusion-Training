@@ -1,0 +1,14 @@
+{
+  "ranks": 4,
+  "blocks": 8,
+  "sequence_tokens": 8192,
+  "hidden_dimension": 1024,
+  "bytes_per_element": 2,
+  "element_format": "BF16",
+  "network": {
+    "topology": "Ring",
+    "bandwidth_GBps": 50,
+    "latency_ns": 500
+  },
+  "notes": "Small synthetic communication-characterization case; not a reproduction of the paper's hardware experiments."
+}
