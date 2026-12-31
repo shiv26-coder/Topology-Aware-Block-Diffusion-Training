@@ -214,3 +214,62 @@ Plan output:
 The BP clean-query replication factor from this plan is 1.969x.
 
 These compute durations are synthetic values derived from attention-pair counts using the configured scale. The K/V figures are storage proxies. This is a plan-only calculation, not an ASTRA-Sim result or measured GPU memory use.
+
+
+## 16K ASTRA-Sim results
+
+All five 16K variants completed with four simulated ranks, the 4-NPU Ring topology, 50 GB/s bandwidth and 500 ns latency. The compute scaling settings were the same as the 8K case.
+
+### Completion time (makespan)
+
+| Strategy | Schedule | Per-rank completion | Makespan |
+|---|---|---|---:|
+| CP | Serialized | 6,104,032 on each rank | 6,104,032 cycles |
+| CP | Overlap | 5,850,232 on each rank | 5,850,232 cycles |
+| BP | Baseline | R0: 4,229,000; R1: 3,410,000; R2: 2,717,000; R3: 2,153,000 | 4,229,000 cycles |
+| CSBP | Serialized | 4,134,676 on each rank | 4,134,676 cycles |
+| CSBP | Overlap | 3,882,676 on each rank | 3,882,676 cycles |
+
+### Communication statistics
+
+| Strategy | Schedule | Communication time | Exposed communication |
+|---|---|---:|---:|
+| CP | Serialized | 3,951,032 cycles | 3,951,032 cycles |
+| CP | Overlap | 3,951,032 cycles | 3,695,032 cycles |
+| BP | Baseline | 0 cycles | 0 cycles |
+| CSBP | Serialized | 1,981,676 cycles | 1,981,676 cycles |
+| CSBP | Overlap | 1,981,676 cycles | 1,729,676 cycles |
+
+### Observations
+
+- CSBP overlap has the lowest makespan in this 16K test: 3,882,676 cycles.
+- Relative to CP overlap, CSBP overlap reduces this modeled subgraph's makespan by 1,967,556 cycles (33.63%).
+- CSBP overlap is 346,324 cycles (8.19%) lower than the BP makespan in this configuration.
+- Overlap reduces CP makespan by 253,800 cycles (4.16%) and CSBP makespan by 252,000 cycles (6.09%) relative to their serialized versions.
+- BP has no cross-rank attention K/V communication in this abstraction, but its rank completion is imbalanced: the slowest rank is about 1.96 times the fastest rank. Its K/V storage proxy is 72, 64, 56 and 48 MiB on ranks 0–3, compared with 32 MiB per rank for CP/CSBP.
+- The results illustrate the trade-off: BP avoids the modeled attention collectives but has replicated clean-prefix computation and uneven rank completion; CSBP retains communication but distributes clean-context storage and computation more evenly.
+
+### 8K-to-16K scaling observation
+
+| Strategy | 8K makespan | 16K makespan | 16K / 8K |
+|---|---:|---:|---:|
+| CP serialized | 2,529,676 | 6,104,032 | 2.41x |
+| CP overlap | 2,466,676 | 5,850,232 | 2.37x |
+| BP baseline | 1,067,000 | 4,229,000 | 3.96x |
+| CSBP serialized | 1,544,968 | 4,134,676 | 2.68x |
+| CSBP overlap | 1,481,968 | 3,882,676 | 2.62x |
+
+The BP makespan grows more strongly in this synthetic model than the CP/CSBP makespans, consistent with its repeated clean-prefix work. These are only two modelled context lengths and do not establish asymptotic scaling.
+
+### Interpretation limits
+
+- Compute times are synthetic estimates from attention-pair counts, not measured or calibrated GPU kernel timings.
+- The makespan is the maximum completion time over ranks.
+- K/V storage values are proxies and exclude other activations, workspaces, optimizer state and allocator overhead.
+- The model represents one attention-layer forward/backward subgraph. It excludes other training operations and cannot yet be called full training-iteration time.
+- ASTRA-Sim analytical cycles are not physical GPU measurements.
+- These results should guide the next experiment, not be presented as proof that CSBP is universally superior.
+
+## Next: topology-aware rank placement
+
+Keep the same 16K workload, block assignment, synthetic compute model and communication payloads. Change only the logical-to-physical rank placement (and, where the supported topology permits, topology configuration). Compare baseline placement with an explicitly defined communication-aware placement. Use the slowest rank completion time, communication time, exposed communication and rank imbalance as metrics. Do not alter the workload graph while testing placement.
