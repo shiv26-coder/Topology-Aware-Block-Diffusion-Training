@@ -236,7 +236,7 @@ def generate_traces(plan: dict[str, Any], out: Path) -> None:
                 node(8, f"{name}_reduce_scatter_r{rank}", COMM_COLL_NODE, (6,),
                      comm_type=REDUCE_SCATTER, comm_size=rs_size),
                 node(9, f"{name}_finalize_r{rank}", COMP_NODE, (7, 8),
-                     duration_us=int(plan["config"]["finalize_us"]),
+                     duration_us=int(plan["config"]["finalize_us"])),
             ]
             trace_path = Path(f"{prefix}.{rank}.et")
             with trace_path.open("wb") as trace:
