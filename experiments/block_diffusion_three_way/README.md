@@ -177,3 +177,16 @@ Repeat the same CP/BP/CSBP comparison at longer sequence lengths while holding r
 4. per-rank K/V storage proxy.
 
 This will reveal how BP's replicated clean-prefix compute and memory grow relative to CSBP. After that, evaluate topology-aware rank placement and collective choices on the same workload.
+
+
+## 16K sequence-length scaling case
+
+A second configuration, `workloads/block_diffusion/configs/three_strategy_16k.json`, doubles sequence length from 8,192 to 16,384 tokens while keeping ranks (4), blocks (8), K/V projection width (1,024), element size, compute scaling, backward multiplier, and network settings unchanged.
+
+Expected K/V accounting from the model:
+- CP/CSBP K/V storage proxy: 32 MiB per rank.
+- BP K/V storage proxy: 72, 64, 56 and 48 MiB on ranks 0–3.
+- CP AllGather input per rank: 32 MiB.
+- CSBP AllGather input per rank: 16 MiB.
+
+These are model-derived expectations to check in plan-only output. Run the same five variants and compare the maximum rank completion time, per-rank imbalance, communication time and K/V storage proxy against the 8K configuration. This is a separate scale point; do not replace the original 8K results.
