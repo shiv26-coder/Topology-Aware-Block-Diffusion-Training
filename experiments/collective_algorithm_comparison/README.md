@@ -85,6 +85,17 @@ All four ranks reported identical completion times for each configuration.
 
 This does not establish that Ring is universally better. The result is specific to four ranks, the 16K clean-context payload, the analytical Ring network, and ASTRA-Sim's native implementations. It motivates testing more ranks and larger payloads before drawing a broader algorithm-selection conclusion.
 
-### Next experiment
+### Next experiment: 8K vs 16K message-size sensitivity
 
-Keep the 16K CSBP-overlap workload and physical Ring network fixed. Repeat the same four collective configurations with eight ranks and a matching eight-rank workload/configuration. Use a valid power-of-two rank count for Halving-Doubling. Compare makespan, communication time and exposed communication to determine whether the relative performance changes with scale.
+Before changing the rank count, repeat the four collective configurations on the existing 8K CSBP-overlap workload. This changes message size while keeping the number of ranks and physical network fixed.
+
+Use the existing 8K workload prefix:
+`/tmp/block-diffusion-three-way/generated/traces/context_sharded_block_parallelism/overlap/context_sharded_block_parallelism_overlap`
+
+Expected CSBP collective input sizes for the 8K trace:
+- AllGather input per rank: 8 MiB.
+- ReduceScatter input buffer per rank: 32 MiB.
+
+For 16K, the respective inputs were 16 MiB and 64 MiB. The same four system configuration files and physical Ring network must be used. Store the 8K logs separately from the 16K logs.
+
+Compare Ring/Ring, Halving-Doubling/Ring, Ring/Halving-Doubling, and Halving-Doubling/Halving-Doubling across both payload sizes. This will show whether the preferred collective choice changes with message size. Only after this test should we increase the rank count, regenerating matched traces and configurations for that rank count.
