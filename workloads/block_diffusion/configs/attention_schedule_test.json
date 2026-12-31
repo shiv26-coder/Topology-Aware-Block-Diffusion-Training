@@ -1,0 +1,17 @@
+{
+  "ranks": 4,
+  "blocks": 8,
+  "sequence_tokens": 8192,
+  "kv_projection_width": 1024,
+  "bytes_per_element": 2,
+  "compute_duration_us": {
+    "corrupted_attention_forward": 100,
+    "clean_context_attention_forward": 100,
+    "attention_merge": 10,
+    "backward_prepare": 10,
+    "clean_kv_gradient": 100,
+    "corrupted_attention_backward": 100,
+    "finalize": 1
+  },
+  "notes": "Compute durations are synthetic placeholders for testing dependencies and scheduling. They are not measured or calibrated GPU times."
+}
