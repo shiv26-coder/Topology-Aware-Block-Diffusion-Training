@@ -123,3 +123,57 @@ find /tmp/block-diffusion-three-way/generated/traces -name "*.et" | wc -l
 Use the prefixes in `generated/traces/trace_manifest.json` for the five simulations. The same four-rank Ring system, network, and remote-memory configurations must be used for every variant.
 
 Do not compare this new work-proportional model numerically with the earlier fixed-duration CP/CSBP schedule test: the compute assumptions and workload graph are different. Record its results as a separate experiment.
+
+
+## First ASTRA-Sim results
+
+All variants used four simulated ranks and the same 4-NPU Ring configuration (50 GB/s, 500 ns). These are results for the configured single-attention-layer subgraph with synthetic compute scaling, not a full training iteration.
+
+### Completion times
+
+For a distributed iteration, use the slowest rank's finish time as the makespan.
+
+| Strategy | Schedule | Per-rank completion times | Makespan |
+|---|---|---|---:|
+| CP | Serialized | 2,529,676 on each rank | 2,529,676 cycles |
+| CP | Overlap | 2,466,676 on each rank | 2,466,676 cycles |
+| BP | Baseline | R0: 1,067,000; R1: 863,000; R2: 689,000; R3: 548,000 | 1,067,000 cycles |
+| CSBP | Serialized | 1,544,968 on each rank | 1,544,968 cycles |
+| CSBP | Overlap | 1,481,968 on each rank | 1,481,968 cycles |
+
+### Communication time
+
+| Strategy | Schedule | Communication time per rank |
+|---|---|---:|
+| CP | Serialized | 1,981,676 cycles |
+| CP | Overlap | 1,981,676 cycles |
+| BP | Baseline | 0 cycles |
+| CSBP | Serialized | 996,968 cycles |
+| CSBP | Overlap | 996,968 cycles |
+
+### Initial observations
+
+- In this configuration, BP has the lowest makespan (1,067,000 cycles), because attention K/V communication is local in the BP model. Its rank completion times are uneven: the slowest rank takes about 1.95 times the fastest rank.
+- BP's K/V storage proxy is 36, 32, 28 and 24 MiB on ranks 0–3 respectively, versus 16 MiB per rank for CP/CSBP in the configured model. BP therefore trades communication for duplicated clean-prefix storage and computation.
+- CSBP reduces the collective communication time relative to CP from 1,981,676 to 996,968 cycles in this run, while keeping the modeled K/V storage at 16 MiB per rank.
+- Overlap reduces the CP makespan by 63,000 cycles (2.49%) and the CSBP makespan by 63,000 cycles (4.08%) compared with their respective serialized schedules. Communication service time itself is unchanged; a portion of independent compute hides communication on the critical path.
+- CSBP overlap is faster than CP overlap in this run (1,481,968 versus 2,466,676 cycles), but BP is faster for this small synthetic configuration. The result illustrates a communication–compute–memory trade-off rather than proving one strategy is universally best.
+
+### Important interpretation limits
+
+- Compute durations are synthetic and derived from a configured attention-pair scaling factor. They are not measured GPU kernel timings.
+- The BP run's distributed makespan is the maximum of its four rank completion times, not the average.
+- K/V storage numbers are estimates for K and V only. They do not represent total GPU memory usage.
+- The model omits parameter-gradient synchronization, MLPs, output projections, optimizer work and other training operations.
+- These are analytical ASTRA-Sim cycles for a single attention-layer subgraph, not measured wall-clock training iteration times.
+- Do not claim an end-to-end training speedup from this experiment.
+
+### Next experiment
+
+Repeat the same CP/BP/CSBP comparison at longer sequence lengths while holding ranks, blocks, hidden/K/V width, network and compute scaling assumptions fixed. Track:
+1. makespan (maximum rank completion);
+2. per-rank completion imbalance;
+3. attention communication time;
+4. per-rank K/V storage proxy.
+
+This will reveal how BP's replicated clean-prefix compute and memory grow relative to CSBP. After that, evaluate topology-aware rank placement and collective choices on the same workload.
