@@ -1,0 +1,13 @@
+{
+  "ranks": 4,
+  "blocks": 8,
+  "sequence_tokens": 16384,
+  "kv_projection_width": 1024,
+  "bytes_per_element": 2,
+  "compute_us_per_million_attention_pairs": 10,
+  "backward_attention_multiplier": 2,
+  "attention_merge_us": 5,
+  "backward_prepare_us": 5,
+  "finalize_us": 1,
+  "notes": "16K-context scaling case. Keep ranks, blocks, K/V width, element size, compute scale, backward multiplier, and network fixed relative to the 8K baseline. Compute values are synthetic assumptions."
+}
