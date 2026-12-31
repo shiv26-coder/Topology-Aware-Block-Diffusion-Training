@@ -190,3 +190,27 @@ Expected K/V accounting from the model:
 - CSBP AllGather input per rank: 16 MiB.
 
 These are model-derived expectations to check in plan-only output. Run the same five variants and compare the maximum rank completion time, per-rank imbalance, communication time and K/V storage proxy against the 8K configuration. This is a separate scale point; do not replace the original 8K results.
+
+
+## 16K plan-only validation
+
+The 16K configuration passed the Python plan-only check. It retains four ranks and eight blocks with the same K/V projection width and compute scaling assumptions as the 8K case.
+
+The validated dual-end mapping is:
+- Rank 0: blocks 1 and 8
+- Rank 1: blocks 2 and 7
+- Rank 2: blocks 3 and 6
+- Rank 3: blocks 4 and 5
+
+Plan output:
+
+| Rank | CP/CSBP context compute | BP clean-context compute | Local corrupted compute | CP/CSBP K/V proxy | BP K/V proxy |
+|---|---:|---:|---:|---:|---:|
+| 0 | 630 us | 1,322 us | 84 us | 32 MiB | 72 MiB |
+| 1 | 630 us | 1,049 us | 84 us | 32 MiB | 64 MiB |
+| 2 | 630 us | 818 us | 84 us | 32 MiB | 56 MiB |
+| 3 | 630 us | 630 us | 84 us | 32 MiB | 48 MiB |
+
+The BP clean-query replication factor from this plan is 1.969x.
+
+These compute durations are synthetic values derived from attention-pair counts using the configured scale. The K/V figures are storage proxies. This is a plan-only calculation, not an ASTRA-Sim result or measured GPU memory use.
