@@ -71,3 +71,55 @@ Each variant must be run separately using the workload prefix recorded in `trace
 Compare CP, BP, and CSBP completion times, per-rank compute work and K/V memory proxies. Then compare serialized and overlap schedules for CP and CSBP.
 
 Do not interpret simulator cycles as physical GPU time or report these results as a complete training-iteration speedup. The next research step after validating this fair three-way model is topology-aware rank placement and collective selection, followed by a broader iteration model.
+
+
+## Generate the first three-way trace set
+
+On macOS, from the project root, validate the arithmetic first:
+
+```bash
+git pull --ff-only origin main
+
+python3 workloads/block_diffusion/generators/generate_three_strategy_attention.py \
+  --config workloads/block_diffusion/configs/three_strategy_comparison.json \
+  --output-dir workloads/block_diffusion/generated/three_strategy --plan-only
+```
+
+To generate the Chakra traces in the existing Docker container:
+
+```bash
+docker exec astra-sim-latest mkdir -p /tmp/block-diffusion-three-way
+
+docker cp workloads/block_diffusion/generators/generate_three_strategy_attention.py \
+  astra-sim-latest:/tmp/block-diffusion-three-way/
+
+docker cp workloads/block_diffusion/configs/three_strategy_comparison.json \
+  astra-sim-latest:/tmp/block-diffusion-three-way/
+```
+
+Then enter the container and run:
+
+```bash
+docker exec -it astra-sim-latest bash
+
+cd /app/astra-sim
+export PYTHONPATH=/app/astra-sim
+
+python3 -m py_compile /tmp/block-diffusion-three-way/generate_three_strategy_attention.py
+
+python3 /tmp/block-diffusion-three-way/generate_three_strategy_attention.py \
+  --config /tmp/block-diffusion-three-way/three_strategy_comparison.json \
+  --output-dir /tmp/block-diffusion-three-way/generated
+```
+
+Expected output: 20 Chakra ET files (4 ranks x 5 variants). The comparison plan and per-rank work/memory accounting are written alongside the traces.
+
+Before running ASTRA-Sim, count the trace files:
+
+```bash
+find /tmp/block-diffusion-three-way/generated/traces -name "*.et" | wc -l
+```
+
+Use the prefixes in `generated/traces/trace_manifest.json` for the five simulations. The same four-rank Ring system, network, and remote-memory configurations must be used for every variant.
+
+Do not compare this new work-proportional model numerically with the earlier fixed-duration CP/CSBP schedule test: the compute assumptions and workload graph are different. Record its results as a separate experiment.
