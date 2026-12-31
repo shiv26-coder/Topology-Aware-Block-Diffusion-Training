@@ -133,3 +133,19 @@ The Ring/Ring row uses the previously recorded 8K CSBP-overlap result. The newly
 ### Next step
 
 Proceed to the GPU/block placement study using the existing dual-end and a deliberately defined alternative block assignment. First quantify per-rank attention work and K/V memory for each placement. Then generate matched traces and compare makespan and communication without changing the physical topology or collective algorithms.
+
+
+### 8K result note
+
+The three Halving-Doubling runs shown in the 8K terminal output were:
+
+| AllGather | ReduceScatter | Makespan | Communication time |
+|---|---|---:|---:|
+| Halving-Doubling | Ring | 1,638,180 | 1,153,180 |
+| Ring | Halving-Doubling | 1,606,740 | 1,121,740 |
+| Halving-Doubling | Halving-Doubling | 1,762,952 | 1,277,952 |
+
+The comparison baseline is the previously recorded 8K CSBP-overlap Ring/Ring run: 1,481,968 cycles makespan and 996,968 cycles communication time. The supplied screenshot shows the `ring_both.log` heading but no Ring/Ring statistics below it, so the Ring/Ring case should be re-run or its saved log checked to independently confirm the control in this sweep.
+
+Against the recorded Ring/Ring baseline, the completion-time increases are 10.54%, 8.42%, and 18.96%, respectively. This agrees in direction with the 16K sweep: Ring/Ring is currently the best observed configuration at both sequence lengths, but the 8K control needs log verification.
+
