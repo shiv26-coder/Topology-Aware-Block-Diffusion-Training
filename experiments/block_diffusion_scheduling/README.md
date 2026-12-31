@@ -43,3 +43,38 @@ Use the same 4-NPU Ring network and system configuration as the first CP/CSBP ex
 Compare serialized versus overlap completion time for each strategy, then compare CP versus CSBP under each schedule. Do not report these results as physical GPU speedups or full training-iteration speedups.
 
 This stage does not yet include Block Parallelism's replicated clean-prefix compute and memory costs, parameter-gradient communication, or optimizer work. Those will be added after this schedule model is validated.
+
+
+## First simulation results
+
+Configuration: 4 simulated ranks, Ring topology, 50 GB/s bandwidth, 500 ns latency, using the same CP/CSBP collective payloads as the communication-only experiment.
+
+| Strategy | Schedule | Simulated completion time | Comm time | Exposed communication |
+|---|---|---:|---:|---:|
+| CP | Serialized | 2,402,676 cycles | 1,981,676 cycles | 1,981,676 cycles |
+| CP | Overlap | 2,202,676 cycles | 1,981,676 cycles | 1,781,676 cycles |
+| CSBP | Serialized | 1,417,968 cycles | 996,968 cycles | 996,968 cycles |
+| CSBP | Overlap | 1,217,968 cycles | 996,968 cycles | 796,968 cycles |
+
+All four ranks reported the same completion time for each run.
+
+### Calculated scheduling effect
+
+| Strategy | Cycles saved | Completion-time reduction |
+|---|---:|---:|
+| CP | 200,000 | 8.32% |
+| CSBP | 200,000 | 14.10% |
+
+The communication service time is unchanged between serialized and overlap runs for each strategy. The exposed communication time decreases by 200,000 cycles, matching the communication hidden by the independent compute branch in this trace schedule.
+
+CSBP with overlap has the lowest completion time in this experiment: 1,217,968 cycles.
+
+### Interpretation limits
+
+- Compute durations are synthetic placeholders supplied in the configuration; they are not measured or calibrated GPU attention timings.
+- The result represents one attention-layer forward/backward subgraph, not a complete model training iteration.
+- The model does not yet include BP's repeated clean-prefix compute and memory cost, parameter-gradient synchronization, or optimizer work.
+- The CP trace is a collective-level abstraction of context-parallel K/V exchange, not a kernel-faithful Ring Attention implementation.
+- Results are analytical ASTRA-Sim cycles, not physical GPU measurements.
+
+The reductions above should therefore be described as **simulated attention-subgraph completion-time reductions under the stated assumptions**, not end-to-end training speedups.
