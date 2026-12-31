@@ -273,3 +273,32 @@ The BP makespan grows more strongly in this synthetic model than the CP/CSBP mak
 ## Next: topology-aware rank placement
 
 Keep the same 16K workload, block assignment, synthetic compute model and communication payloads. Change only the logical-to-physical rank placement (and, where the supported topology permits, topology configuration). Compare baseline placement with an explicitly defined communication-aware placement. Use the slowest rank completion time, communication time, exposed communication and rank imbalance as metrics. Do not alter the workload graph while testing placement.
+
+
+## 16K simulation interpretation
+
+Using the maximum rank completion as makespan:
+- CP overlap: 5,850,232 cycles.
+- CSBP overlap: 3,882,676 cycles.
+- BP baseline: 4,229,000 cycles (rank 0 is the straggler).
+
+CSBP overlap is 33.63% lower than CP overlap in this configured 16K attention-subgraph simulation. It is 8.19% lower than the BP makespan. These are comparisons within this model and parameter set, not full training iteration speedups.
+
+Overlap reduces makespan relative to the serialized variant by:
+- CP: 253,800 cycles (4.16%).
+- CSBP: 252,000 cycles (6.09%).
+
+Communication service time remains unchanged between serialized and overlap variants:
+- CP: 3,951,032 cycles.
+- CSBP: 1,981,676 cycles.
+
+The reduction is in communication exposed on the critical path, because independent compute is allowed to proceed concurrently.
+
+The 8K-to-16K makespan growth in this model is:
+- CP serialized: 2.41x; CP overlap: 2.37x.
+- BP baseline: 3.96x.
+- CSBP serialized: 2.68x; CSBP overlap: 2.62x.
+
+BP's rank completion imbalance is visible at 16K: rank 0 completes in 4,229,000 cycles while rank 3 completes in 2,153,000 cycles, a ratio of 1.96x. This confirms that block placement/load balance should be included in the next experiment.
+
+These results are from the supplied 16K simulator logs and use synthetic compute assumptions. They represent the modeled one-layer attention subgraph only.
