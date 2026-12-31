@@ -1,0 +1,201 @@
+{
+  "model": "block_diffusion_three_strategy_attention",
+  "version": 1,
+  "status": "single-attention-layer model with synthetic compute scaling",
+  "config": {
+    "ranks": 4,
+    "blocks": 8,
+    "sequence_tokens": 16384,
+    "kv_projection_width": 1024,
+    "bytes_per_element": 2,
+    "compute_us_per_million_attention_pairs": 10,
+    "backward_attention_multiplier": 2,
+    "attention_merge_us": 5,
+    "backward_prepare_us": 5,
+    "finalize_us": 1,
+    "notes": "16K-context scaling case. Keep ranks, blocks, K/V width, element size, compute scale, backward multiplier, and network fixed relative to the 8K baseline. Compute values are synthetic assumptions."
+  },
+  "block_assignment": {
+    "0": [
+      1,
+      8
+    ],
+    "1": [
+      2,
+      7
+    ],
+    "2": [
+      3,
+      6
+    ],
+    "3": [
+      4,
+      5
+    ]
+  },
+  "attention_pair_accounting": {
+    "tokens_per_block": 2048,
+    "target_work_formula": "W_target(b) = b * M^2",
+    "clean_work_formula": "W_clean(b) = (b-1) * M^2 + M*(M+1)/2",
+    "all_target_attention_pairs": 150994944,
+    "one_copy_of_all_clean_attention_pairs": 134225920,
+    "bp_replicated_clean_query_pairs_across_ranks": 264263680,
+    "bp_clean_query_replication_factor": 1.968797680805615
+  },
+  "kv_storage_accounting": {
+    "kv_bytes_per_token": 4096,
+    "cp_clean_kv_total_bytes": 67108864,
+    "cp_combined_clean_corrupted_kv_total_bytes": 134217728,
+    "csbp_clean_kv_total_bytes": 67108864,
+    "notes": "K/V-only proxy. Excludes Q, hidden activations, residuals, attention workspaces, optimizer state and allocator overhead."
+  },
+  "rank_statistics": {
+    "0": {
+      "owned_target_blocks": [
+        1,
+        8
+      ],
+      "max_owned_target_block": 8,
+      "cp_clean_query_pairs": 33556480,
+      "csbp_clean_query_pairs": 33556480,
+      "bp_replicated_clean_query_pairs": 102767616,
+      "corrupted_queries_to_clean_prefix_pairs": 29360128,
+      "local_corrupted_queries_to_local_keys_pairs": 8388608,
+      "cp_csbp_clean_context_pairs": 62916608,
+      "bp_clean_context_pairs": 132127744,
+      "local_corrupted_attention_pairs": 8388608,
+      "cp_clean_kv_tokens": 4096,
+      "cp_corrupted_kv_tokens": 4096,
+      "csbp_clean_kv_tokens": 4096,
+      "csbp_corrupted_kv_tokens": 4096,
+      "bp_clean_prefix_tokens": 14336,
+      "bp_corrupted_kv_tokens": 4096,
+      "cp_csbp_clean_context_forward_us": 630,
+      "bp_clean_context_forward_us": 1322,
+      "local_corrupted_forward_us": 84,
+      "cp_kv_storage_bytes": 33554432,
+      "csbp_kv_storage_bytes": 33554432,
+      "bp_kv_storage_bytes": 75497472
+    },
+    "1": {
+      "owned_target_blocks": [
+        2,
+        7
+      ],
+      "max_owned_target_block": 7,
+      "cp_clean_query_pairs": 33556480,
+      "csbp_clean_query_pairs": 33556480,
+      "bp_replicated_clean_query_pairs": 75503616,
+      "corrupted_queries_to_clean_prefix_pairs": 29360128,
+      "local_corrupted_queries_to_local_keys_pairs": 8388608,
+      "cp_csbp_clean_context_pairs": 62916608,
+      "bp_clean_context_pairs": 104863744,
+      "local_corrupted_attention_pairs": 8388608,
+      "cp_clean_kv_tokens": 4096,
+      "cp_corrupted_kv_tokens": 4096,
+      "csbp_clean_kv_tokens": 4096,
+      "csbp_corrupted_kv_tokens": 4096,
+      "bp_clean_prefix_tokens": 12288,
+      "bp_corrupted_kv_tokens": 4096,
+      "cp_csbp_clean_context_forward_us": 630,
+      "bp_clean_context_forward_us": 1049,
+      "local_corrupted_forward_us": 84,
+      "cp_kv_storage_bytes": 33554432,
+      "csbp_kv_storage_bytes": 33554432,
+      "bp_kv_storage_bytes": 67108864
+    },
+    "2": {
+      "owned_target_blocks": [
+        3,
+        6
+      ],
+      "max_owned_target_block": 6,
+      "cp_clean_query_pairs": 33556480,
+      "csbp_clean_query_pairs": 33556480,
+      "bp_replicated_clean_query_pairs": 52433920,
+      "corrupted_queries_to_clean_prefix_pairs": 29360128,
+      "local_corrupted_queries_to_local_keys_pairs": 8388608,
+      "cp_csbp_clean_context_pairs": 62916608,
+      "bp_clean_context_pairs": 81794048,
+      "local_corrupted_attention_pairs": 8388608,
+      "cp_clean_kv_tokens": 4096,
+      "cp_corrupted_kv_tokens": 4096,
+      "csbp_clean_kv_tokens": 4096,
+      "csbp_corrupted_kv_tokens": 4096,
+      "bp_clean_prefix_tokens": 10240,
+      "bp_corrupted_kv_tokens": 4096,
+      "cp_csbp_clean_context_forward_us": 630,
+      "bp_clean_context_forward_us": 818,
+      "local_corrupted_forward_us": 84,
+      "cp_kv_storage_bytes": 33554432,
+      "csbp_kv_storage_bytes": 33554432,
+      "bp_kv_storage_bytes": 58720256
+    },
+    "3": {
+      "owned_target_blocks": [
+        4,
+        5
+      ],
+      "max_owned_target_block": 5,
+      "cp_clean_query_pairs": 33556480,
+      "csbp_clean_query_pairs": 33556480,
+      "bp_replicated_clean_query_pairs": 33558528,
+      "corrupted_queries_to_clean_prefix_pairs": 29360128,
+      "local_corrupted_queries_to_local_keys_pairs": 8388608,
+      "cp_csbp_clean_context_pairs": 62916608,
+      "bp_clean_context_pairs": 62918656,
+      "local_corrupted_attention_pairs": 8388608,
+      "cp_clean_kv_tokens": 4096,
+      "cp_corrupted_kv_tokens": 4096,
+      "csbp_clean_kv_tokens": 4096,
+      "csbp_corrupted_kv_tokens": 4096,
+      "bp_clean_prefix_tokens": 8192,
+      "bp_corrupted_kv_tokens": 4096,
+      "cp_csbp_clean_context_forward_us": 630,
+      "bp_clean_context_forward_us": 630,
+      "local_corrupted_forward_us": 84,
+      "cp_kv_storage_bytes": 33554432,
+      "csbp_kv_storage_bytes": 33554432,
+      "bp_kv_storage_bytes": 50331648
+    }
+  },
+  "variants": {
+    "context_parallelism": {
+      "allgather_input_bytes_per_rank": 33554432,
+      "reduce_scatter_input_buffer_bytes_per_rank": 134217728,
+      "attention_collective_forward": "ALL_GATHER",
+      "attention_collective_backward": "REDUCE_SCATTER",
+      "schedules": [
+        "serialized",
+        "overlap"
+      ]
+    },
+    "block_parallelism": {
+      "attention_collective_forward": null,
+      "attention_collective_backward": null,
+      "schedules": [
+        "baseline"
+      ],
+      "note": "No cross-rank attention K/V collective; clean-prefix computation is replicated."
+    },
+    "context_sharded_block_parallelism": {
+      "allgather_input_bytes_per_rank": 16777216,
+      "reduce_scatter_input_buffer_bytes_per_rank": 67108864,
+      "attention_collective_forward": "ALL_GATHER",
+      "attention_collective_backward": "REDUCE_SCATTER",
+      "schedules": [
+        "serialized",
+        "overlap"
+      ]
+    }
+  },
+  "limitations": [
+    "Compute durations are synthetic and derived from valid attention-pair counts using the configured scale.",
+    "Backward work is approximated by a configurable multiplier; it is not a measured kernel model.",
+    "BP clean-prefix computation is replicated through the largest target block assigned to each rank.",
+    "CP query-work placement uses the same balanced early/late block-pair accounting as a simplified load-balanced approximation.",
+    "K/V memory is a proxy, not total GPU HBM usage.",
+    "No parameter-gradient synchronization, MLP, output head, loss-kernel, optimizer or data-parallel work is included.",
+    "This is a single attention-layer subgraph, not a complete training iteration."
+  ]
+}

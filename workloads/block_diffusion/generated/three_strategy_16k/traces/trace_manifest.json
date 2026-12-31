@@ -1,0 +1,116 @@
+{
+  "model": "block_diffusion_three_strategy_attention",
+  "variants": {
+    "context_parallelism_serialized": {
+      "workload_prefix": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/serialized/context_parallelism_serialized",
+      "ranks": 4,
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/serialized/context_parallelism_serialized.0.et",
+          "node_count": 9
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/serialized/context_parallelism_serialized.1.et",
+          "node_count": 9
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/serialized/context_parallelism_serialized.2.et",
+          "node_count": 9
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/serialized/context_parallelism_serialized.3.et",
+          "node_count": 9
+        }
+      }
+    },
+    "context_parallelism_overlap": {
+      "workload_prefix": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/overlap/context_parallelism_overlap",
+      "ranks": 4,
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/overlap/context_parallelism_overlap.0.et",
+          "node_count": 9
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/overlap/context_parallelism_overlap.1.et",
+          "node_count": 9
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/overlap/context_parallelism_overlap.2.et",
+          "node_count": 9
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_parallelism/overlap/context_parallelism_overlap.3.et",
+          "node_count": 9
+        }
+      }
+    },
+    "block_parallelism_baseline": {
+      "workload_prefix": "/tmp/block-diffusion-16k/generated/traces/block_parallelism/baseline/block_parallelism_baseline",
+      "ranks": 4,
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/block_parallelism/baseline/block_parallelism_baseline.0.et",
+          "node_count": 7
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/block_parallelism/baseline/block_parallelism_baseline.1.et",
+          "node_count": 7
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/block_parallelism/baseline/block_parallelism_baseline.2.et",
+          "node_count": 7
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/block_parallelism/baseline/block_parallelism_baseline.3.et",
+          "node_count": 7
+        }
+      }
+    },
+    "context_sharded_block_parallelism_serialized": {
+      "workload_prefix": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/serialized/context_sharded_block_parallelism_serialized",
+      "ranks": 4,
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/serialized/context_sharded_block_parallelism_serialized.0.et",
+          "node_count": 9
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/serialized/context_sharded_block_parallelism_serialized.1.et",
+          "node_count": 9
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/serialized/context_sharded_block_parallelism_serialized.2.et",
+          "node_count": 9
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/serialized/context_sharded_block_parallelism_serialized.3.et",
+          "node_count": 9
+        }
+      }
+    },
+    "context_sharded_block_parallelism_overlap": {
+      "workload_prefix": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/overlap/context_sharded_block_parallelism_overlap",
+      "ranks": 4,
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/overlap/context_sharded_block_parallelism_overlap.0.et",
+          "node_count": 9
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/overlap/context_sharded_block_parallelism_overlap.1.et",
+          "node_count": 9
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/overlap/context_sharded_block_parallelism_overlap.2.et",
+          "node_count": 9
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-16k/generated/traces/context_sharded_block_parallelism/overlap/context_sharded_block_parallelism_overlap.3.et",
+          "node_count": 9
+        }
+      }
+    }
+  },
+  "trace_count": 20
+}
