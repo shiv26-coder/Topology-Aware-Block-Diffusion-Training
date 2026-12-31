@@ -444,9 +444,16 @@ def main() -> int:
         print("Block assignment:")
         for rank, owned in plan["block_assignment"].items():
             print(f"  Rank {rank}: blocks {owned}")
-        print("Per-rank BP K/V storage (MiB):")
+        print("Per-rank compute and K/V accounting:")
         for rank, stats in plan["rank_statistics"].items():
-            print(f"  Rank {rank}: {stats['bp_kv_storage_bytes'] / MIB:.2f}")
+            cp_csbp_kv = stats["csbp_kv_storage_bytes"] / MIB
+            bp_kv = stats["bp_kv_storage_bytes"] / MIB
+            print(
+                f"  Rank {rank}: CP/CSBP context={stats['cp_csbp_clean_context_forward_us']} us, "
+                f"BP context={stats['bp_clean_context_forward_us']} us, "
+                f"local corrupted={stats['local_corrupted_forward_us']} us, "
+                f"K/V storage CP/CSBP={cp_csbp_kv:.2f} MiB, BP={bp_kv:.2f} MiB"
+            )
         print(
             "BP clean-query replication factor: "
             f"{plan['attention_pair_accounting']['bp_clean_query_replication_factor']:.3f}x"
