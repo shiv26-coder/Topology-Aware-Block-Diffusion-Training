@@ -52,3 +52,39 @@ The Ring/Ring variant should reproduce the existing Ring baseline (3,882,676 cyc
 Compare the two mixed variants to identify whether AllGather or ReduceScatter benefits more from Halving-Doubling under the same physical Ring network. Compare Halving-Doubling for both collectives against Ring for both.
 
 This experiment evaluates native collective choice on the analytical model. It is not a physical hardware benchmark and not a complete training iteration.
+
+
+## First ASTRA-Sim results
+
+All four variants completed on the same 16K CSBP-overlap workload, four-rank physical Ring network, 50 GB/s links and 500 ns link latency. The only changed input was the native AllGather and ReduceScatter algorithm in the system configuration.
+
+| AllGather | ReduceScatter | Makespan | Communication time | Exposed communication |
+|---|---|---:|---:|---:|
+| Ring | Ring | 3,882,676 | 1,981,676 | 1,729,676 |
+| Halving-Doubling | Ring | 4,195,136 | 2,294,136 | 2,042,136 |
+| Ring | Halving-Doubling | 4,132,232 | 2,231,232 | 1,979,232 |
+| Halving-Doubling | Halving-Doubling | 4,444,692 | 2,543,692 | 2,291,692 |
+
+All four ranks reported identical completion times for each configuration.
+
+### Comparison with Ring/Ring
+
+| Variant | Additional cycles | Makespan increase |
+|---|---:|---:|
+| Halving-Doubling AllGather only | 312,460 | 8.05% |
+| Halving-Doubling ReduceScatter only | 249,556 | 6.43% |
+| Halving-Doubling for both | 562,016 | 14.47% |
+
+### Initial interpretation
+
+- Ring/Ring is the fastest configuration for this four-rank workload.
+- Replacing only AllGather with Halving-Doubling increases makespan by 312,460 cycles.
+- Replacing only ReduceScatter with Halving-Doubling increases makespan by 249,556 cycles.
+- Replacing both increases makespan by 562,016 cycles.
+- In this run, Halving-Doubling performs worse than Ring for both collectives under the selected physical Ring network and workload sizes.
+
+This does not establish that Ring is universally better. The result is specific to four ranks, the 16K clean-context payload, the analytical Ring network, and ASTRA-Sim's native implementations. It motivates testing more ranks and larger payloads before drawing a broader algorithm-selection conclusion.
+
+### Next experiment
+
+Keep the 16K CSBP-overlap workload and physical Ring network fixed. Repeat the same four collective configurations with eight ranks and a matching eight-rank workload/configuration. Use a valid power-of-two rank count for Halving-Doubling. Compare makespan, communication time and exposed communication to determine whether the relative performance changes with scale.
