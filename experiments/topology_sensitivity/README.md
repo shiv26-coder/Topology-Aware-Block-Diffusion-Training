@@ -59,3 +59,28 @@ This first experiment is physical network topology sensitivity. It does not yet 
 Pinned ASTRA-Sim commit: `4ce9ecfe746a3ee5fe47559a11d91644d641fa7f`.
 
 Pinned analytical network backend commit: `e8c5119f8d5a690b955e25c37a74359f23ac64cc`.
+
+
+## First topology sensitivity results
+
+Workload: 16K CSBP overlap, four ranks. Logical collective implementation: Ring for AllGather and ReduceScatter. Link bandwidth and latency were held at 50 GB/s and 500 ns respectively. Only the physical one-dimensional network topology changed.
+
+| Physical topology | Makespan | Communication time | Exposed communication |
+|---|---:|---:|---:|
+| Ring | 3,882,676 cycles | 1,981,676 cycles | 1,729,676 cycles |
+| FullyConnected | 3,882,676 cycles | 1,981,676 cycles | 1,729,676 cycles |
+| Switch | 5,769,676 cycles | 3,868,676 cycles | 3,616,676 cycles |
+
+All four ranks reported the same completion time for each topology.
+
+### Interpretation
+
+- Ring and FullyConnected give identical results for this workload and collective configuration. The native collective algorithm is still Ring, so it communicates between adjacent logical ranks. In the fully connected physical topology, each such pair has a direct link; the Ring physical topology also provides a direct neighbour link. With equal link bandwidth and latency, no difference is expected for this pattern.
+- Switch is slower in this model. The Switch topology routes each GPU-to-GPU transfer through a central switch, adding a second link traversal. Communication time increases by 1,887,000 cycles (95.22%) relative to the Ring result, and total makespan increases by 1,887,000 cycles (48.60%).
+- This result demonstrates that physical topology affects collective performance, but it also shows that a richer physical topology does not automatically improve a workload if the selected collective algorithm does not exploit its extra paths.
+
+### Limitation and next experiment
+
+This test used Ring collectives on all three physical topologies. The next controlled experiment should hold the physical Ring network and workload fixed while comparing native Ring and Halving-Doubling AllGather/ReduceScatter implementations. This separates collective algorithm choice from physical topology choice.
+
+The result is specific to ASTRA-Sim's analytical topology model, the selected algorithm, and equal per-link parameters. It is not a measured hardware result.
