@@ -99,3 +99,37 @@ Expected CSBP collective input sizes for the 8K trace:
 For 16K, the respective inputs were 16 MiB and 64 MiB. The same four system configuration files and physical Ring network must be used. Store the 8K logs separately from the 16K logs.
 
 Compare Ring/Ring, Halving-Doubling/Ring, Ring/Halving-Doubling, and Halving-Doubling/Halving-Doubling across both payload sizes. This will show whether the preferred collective choice changes with message size. Only after this test should we increase the rank count, regenerating matched traces and configurations for that rank count.
+
+
+## 8K message-size sensitivity results
+
+The 8K CSBP-overlap workload was run with the same four collective configurations on the four-rank physical Ring network.
+
+| AllGather | ReduceScatter | Makespan | Communication time | Exposed communication |
+|---|---|---:|---:|---:|
+| Ring | Ring | 1,481,968 | 996,968 | 933,968 |
+| Halving-Doubling | Ring | 1,638,180 | 1,153,180 | 1,090,180 |
+| Ring | Halving-Doubling | 1,606,740 | 1,121,740 | 1,058,740 |
+| Halving-Doubling | Halving-Doubling | 1,762,952 | 1,277,952 | 1,214,952 |
+
+The Ring/Ring row uses the previously recorded 8K CSBP-overlap result. The newly supplied terminal screenshot shows the three Halving-Doubling rows and the `ring_both.log` heading, but does not show the Ring/Ring statistics. Re-check `/tmp/block-diffusion-collectives/8k-results/ring_both.log` before treating the 8K baseline as re-run and independently confirmed in this sweep.
+
+### Comparison with the 8K Ring/Ring baseline
+
+| Variant | Additional cycles | Makespan increase |
+|---|---:|---:|
+| Halving-Doubling AllGather only | 156,212 | 10.54% |
+| Halving-Doubling ReduceScatter only | 124,772 | 8.42% |
+| Halving-Doubling for both | 280,984 | 18.96% |
+
+### Interpretation
+
+- Ring/Ring is the best observed configuration at 8K as well as 16K.
+- At both message sizes, replacing either Ring collective with Halving-Doubling increased simulated completion time in this four-rank Ring-network setup.
+- Halving-Doubling ReduceScatter has a smaller penalty than Halving-Doubling AllGather in this experiment.
+- Using Halving-Doubling for both collectives gives the largest penalty.
+- These results are specific to this four-rank topology, workload trace, collective input sizes, and analytical implementation. They do not prove Ring is always best at other GPU counts or network designs.
+
+### Next step
+
+Proceed to the GPU/block placement study using the existing dual-end and a deliberately defined alternative block assignment. First quantify per-rank attention work and K/V memory for each placement. Then generate matched traces and compare makespan and communication without changing the physical topology or collective algorithms.
