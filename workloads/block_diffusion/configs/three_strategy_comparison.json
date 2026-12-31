@@ -1,0 +1,13 @@
+{
+  "ranks": 4,
+  "blocks": 8,
+  "sequence_tokens": 8192,
+  "kv_projection_width": 1024,
+  "bytes_per_element": 2,
+  "compute_us_per_million_attention_pairs": 10.0,
+  "backward_attention_multiplier": 2.0,
+  "attention_merge_us": 5,
+  "backward_prepare_us": 5,
+  "finalize_us": 1,
+  "notes": "Synthetic ASTRA-Sim comparison case. Compute scale and backward multiplier are assumptions for relative workload modeling, not measured GPU kernel timings."
+}
