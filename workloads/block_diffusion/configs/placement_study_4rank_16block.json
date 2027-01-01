@@ -1,0 +1,10 @@
+{
+  "ranks": 4,
+  "blocks": 16,
+  "sequence_tokens": 16384,
+  "kv_projection_width": 1024,
+  "bytes_per_element": 2,
+  "compute_us_per_million_attention_pairs": 10,
+  "backward_attention_multiplier": 2,
+  "notes": "Placement analysis only. Compute scale and backward multiplier are synthetic assumptions, not measured GPU timings."
+}
