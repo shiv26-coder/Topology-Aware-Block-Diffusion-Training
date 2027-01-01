@@ -1,0 +1,1497 @@
+{
+  "model": "csbp_point_to_point_context_exchange",
+  "version": 1,
+  "config": {
+    "ranks": 4,
+    "blocks": 16,
+    "sequence_tokens": 16384,
+    "kv_projection_width": 1024,
+    "bytes_per_element": 2,
+    "bandwidth_gbps": 50,
+    "latency_ns": 500,
+    "compute_us_per_million_attention_pairs": 10,
+    "backward_attention_multiplier": 2,
+    "topology": "bidirectional_ring",
+    "placement_unit": "complementary block pair (b, B+1-b)",
+    "notes": "Communication-aware placement candidate analysis. Uses a block-level K/V demand graph with one-time clean-K/V caching per destination rank. All timing values are analytical estimates, not measured GPU timings."
+  },
+  "block_kv_payload_bytes": 4194304,
+  "assumptions": [
+    "Each destination rank receives each distinct required clean K/V block once and caches it.",
+    "Reverse clean K/V gradients are aggregated once per source/destination pair.",
+    "Clean K/V data is ready before forward sends begin.",
+    "Overlap mode runs corrupted attention during independent clean K/V transfers and allows clean-gradient sends to overlap corrupted backward compute.",
+    "Serialized mode waits for all forward K/V receives before forward attention, and waits for both backward compute branches before gradient sends.",
+    "All compute durations are synthetic attention-pair estimates."
+  ],
+  "variants": {
+    "dual_end_grouped_p2p_overlap": {
+      "workload_prefix": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_overlap/dual_end_grouped_p2p_overlap",
+      "schedule_mode": "overlap",
+      "ranks": 4,
+      "assignment": {
+        "0": [
+          1,
+          2,
+          15,
+          16
+        ],
+        "1": [
+          3,
+          4,
+          13,
+          14
+        ],
+        "2": [
+          5,
+          6,
+          11,
+          12
+        ],
+        "3": [
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "flow_count": {
+        "forward": 12,
+        "backward": 12
+      },
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_overlap/dual_end_grouped_p2p_overlap.0.et",
+          "blocks": [
+            1,
+            2,
+            15,
+            16
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_overlap/dual_end_grouped_p2p_overlap.1.et",
+          "blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_overlap/dual_end_grouped_p2p_overlap.2.et",
+          "blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_overlap/dual_end_grouped_p2p_overlap.3.et",
+          "blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        }
+      },
+      "forward_flows": [
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            5,
+            6
+          ],
+          "bytes": 8388608
+        }
+      ],
+      "backward_flows": [
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            5,
+            6
+          ],
+          "bytes": 8388608
+        }
+      ]
+    },
+    "dual_end_grouped_p2p_serialized": {
+      "workload_prefix": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_serialized/dual_end_grouped_p2p_serialized",
+      "schedule_mode": "serialized",
+      "ranks": 4,
+      "assignment": {
+        "0": [
+          1,
+          2,
+          15,
+          16
+        ],
+        "1": [
+          3,
+          4,
+          13,
+          14
+        ],
+        "2": [
+          5,
+          6,
+          11,
+          12
+        ],
+        "3": [
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "flow_count": {
+        "forward": 12,
+        "backward": 12
+      },
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_serialized/dual_end_grouped_p2p_serialized.0.et",
+          "blocks": [
+            1,
+            2,
+            15,
+            16
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_serialized/dual_end_grouped_p2p_serialized.1.et",
+          "blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_serialized/dual_end_grouped_p2p_serialized.2.et",
+          "blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_grouped_p2p_serialized/dual_end_grouped_p2p_serialized.3.et",
+          "blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        }
+      },
+      "forward_flows": [
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            5,
+            6
+          ],
+          "bytes": 8388608
+        }
+      ],
+      "backward_flows": [
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            2
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            4
+          ],
+          "bytes": 8388608
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            5,
+            6
+          ],
+          "bytes": 8388608
+        }
+      ]
+    },
+    "dual_end_interleaved_p2p_overlap": {
+      "workload_prefix": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_overlap/dual_end_interleaved_p2p_overlap",
+      "schedule_mode": "overlap",
+      "ranks": 4,
+      "assignment": {
+        "0": [
+          1,
+          5,
+          12,
+          16
+        ],
+        "1": [
+          2,
+          6,
+          11,
+          15
+        ],
+        "2": [
+          3,
+          7,
+          10,
+          14
+        ],
+        "3": [
+          4,
+          8,
+          9,
+          13
+        ]
+      },
+      "flow_count": {
+        "forward": 12,
+        "backward": 12
+      },
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_overlap/dual_end_interleaved_p2p_overlap.0.et",
+          "blocks": [
+            1,
+            5,
+            12,
+            16
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_overlap/dual_end_interleaved_p2p_overlap.1.et",
+          "blocks": [
+            2,
+            6,
+            11,
+            15
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_overlap/dual_end_interleaved_p2p_overlap.2.et",
+          "blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_overlap/dual_end_interleaved_p2p_overlap.3.et",
+          "blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        }
+      },
+      "forward_flows": [
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            2,
+            6,
+            11,
+            15
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            3,
+            7,
+            10
+          ],
+          "bytes": 12582912
+        }
+      ],
+      "backward_flows": [
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            2,
+            6,
+            11,
+            15
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            7,
+            10
+          ],
+          "bytes": 12582912
+        }
+      ]
+    },
+    "dual_end_interleaved_p2p_serialized": {
+      "workload_prefix": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_serialized/dual_end_interleaved_p2p_serialized",
+      "schedule_mode": "serialized",
+      "ranks": 4,
+      "assignment": {
+        "0": [
+          1,
+          5,
+          12,
+          16
+        ],
+        "1": [
+          2,
+          6,
+          11,
+          15
+        ],
+        "2": [
+          3,
+          7,
+          10,
+          14
+        ],
+        "3": [
+          4,
+          8,
+          9,
+          13
+        ]
+      },
+      "flow_count": {
+        "forward": 12,
+        "backward": 12
+      },
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_serialized/dual_end_interleaved_p2p_serialized.0.et",
+          "blocks": [
+            1,
+            5,
+            12,
+            16
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_serialized/dual_end_interleaved_p2p_serialized.1.et",
+          "blocks": [
+            2,
+            6,
+            11,
+            15
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_serialized/dual_end_interleaved_p2p_serialized.2.et",
+          "blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-p2p/scheduling/traces/dual_end_interleaved_p2p_serialized/dual_end_interleaved_p2p_serialized.3.et",
+          "blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "compute": {
+            "clean_forward_us": 651,
+            "corrupt_forward_us": 42,
+            "clean_backward_us": 1302,
+            "corrupt_backward_us": 84
+          },
+          "forward_send_count": 3,
+          "forward_receive_count": 3,
+          "backward_send_count": 3,
+          "backward_receive_count": 3,
+          "node_count": 19
+        }
+      },
+      "forward_flows": [
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            2,
+            6,
+            11,
+            15
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            3,
+            7,
+            10
+          ],
+          "bytes": 12582912
+        }
+      ],
+      "backward_flows": [
+        {
+          "src": 0,
+          "dst": 1,
+          "clean_blocks": [
+            2,
+            6,
+            11,
+            15
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 0,
+          "dst": 3,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 1,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            7,
+            10,
+            14
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 1,
+          "dst": 3,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 2,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 1,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 2,
+          "dst": 3,
+          "clean_blocks": [
+            4,
+            8,
+            9,
+            13
+          ],
+          "bytes": 16777216
+        },
+        {
+          "src": 3,
+          "dst": 0,
+          "clean_blocks": [
+            1,
+            5,
+            12
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 3,
+          "dst": 1,
+          "clean_blocks": [
+            2,
+            6,
+            11
+          ],
+          "bytes": 12582912
+        },
+        {
+          "src": 3,
+          "dst": 2,
+          "clean_blocks": [
+            3,
+            7,
+            10
+          ],
+          "bytes": 12582912
+        }
+      ]
+    }
+  }
+}
