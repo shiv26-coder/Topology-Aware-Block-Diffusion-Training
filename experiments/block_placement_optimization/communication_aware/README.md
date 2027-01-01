@@ -179,3 +179,47 @@ Use the same ASTRA-Sim executable, `Ring_4chunks.json`, `Ring_4npus.yml`, and `n
 - `dual_end_interleaved_p2p_serialized`
 
 Record maximum rank completion time, per-rank completion, communication time and exposed communication. For each placement compare overlap against serialized. This isolates the scheduling effect under the explicit point-to-point model.
+
+
+## Point-to-point scheduling comparison (January 1, 2027)
+
+The same two block placements and point-to-point K/V/gradient message flows were run with two dependency schedules: overlap and serialized. The network, collective/system configuration, message sizes, source/destination pairs and compute-duration assumptions were held fixed.
+
+### Per-rank completion time
+
+| Placement / schedule | Rank 0 | Rank 1 | Rank 2 | Rank 3 | Makespan |
+|---|---:|---:|---:|---:|---:|
+| Grouped / overlap | 3,842,000 | 4,623,250 | 4,310,750 | 4,624,250 | 4,624,250 |
+| Grouped / serialized | 3,968,000 | 4,749,250 | 4,436,750 | 4,750,250 | 4,750,250 |
+| Interleaved / overlap | 4,076,375 | 4,466,500 | 4,779,000 | 4,780,000 | 4,780,000 |
+| Interleaved / serialized | 4,202,375 | 4,592,500 | 4,905,000 | 4,906,000 | 4,906,000 |
+
+### Scheduling benefit
+
+| Placement | Serialized makespan | Overlap makespan | Cycles saved | Reduction |
+|---|---:|---:|---:|---:|
+| Dual-end grouped | 4,750,250 | 4,624,250 | 126,000 | 2.65% |
+| Dual-end interleaved | 4,906,000 | 4,780,000 | 126,000 | 2.57% |
+
+Overlap reduces makespan for both placements in this point-to-point trace model. The best of the four configurations is dual-end grouped with overlap at 4,624,250 cycles.
+
+### Combined placement and scheduling comparison
+
+- Grouped placement is 155,750 cycles (3.26%) faster than interleaved under overlap.
+- Grouped placement is 155,750 cycles (3.17%) faster than interleaved under serialized scheduling.
+- The overlap schedule saves 126,000 cycles for either placement in these traces.
+
+This shows that placement and scheduling both affect the analytical makespan in this configured subgraph. The percentage improvements apply only to these ASTRA-Sim point-to-point traces, not to a complete training iteration or real GPU training.
+
+### Communication-time note
+
+The ASTRA-Sim `Comm time` statistic is reported per rank and can differ by rank because the point-to-point message schedule differs by rank. The makespan is the maximum rank `Wall time`, not the sum or average of rank times.
+
+### Limitations
+
+- Synthetic attention compute durations; not measured GPU kernel times.
+- Clean K/V is assumed ready before forward transfers.
+- The destination caches each distinct clean K/V block received from a remote owner.
+- Reverse clean K/V gradients are aggregated once per source/destination pair.
+- The overlap/serialized difference is created by the trace dependency graph; it is not a measurement of actual CUDA stream overlap.
+- These are single-attention-subgraph analytical cycles, not full end-to-end training iteration measurements.
