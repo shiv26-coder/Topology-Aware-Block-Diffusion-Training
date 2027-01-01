@@ -1,0 +1,38 @@
+experiment_id,workload,sequence_tokens,ranks,topology,placement,schedule,allgather,reduce_scatter,makespan_cycles,communication_cycles,exposed_communication_cycles,notes
+three_way_8k,attention_subgraph,8192,4,Ring,reference,serialized,AllGather,ReduceScatter,2529676,1981676,,CP serialized
+three_way_8k,attention_subgraph,8192,4,Ring,reference,overlap,AllGather,ReduceScatter,2466676,1981676,,CP overlap
+three_way_8k,attention_subgraph,8192,4,Ring,dual_end,BP baseline,none,none,1067000,0,,BP baseline; compute-only trace
+three_way_8k,attention_subgraph,8192,4,Ring,dual_end,serialized,Ring,Ring,1544968,996968,,CSBP serialized
+three_way_8k,attention_subgraph,8192,4,Ring,dual_end,overlap,Ring,Ring,1481968,996968,,CSBP overlap
+three_way_16k,attention_subgraph,16384,4,Ring,reference,serialized,AllGather,ReduceScatter,6104032,3951032,,CP serialized
+three_way_16k,attention_subgraph,16384,4,Ring,reference,overlap,AllGather,ReduceScatter,5850232,3951032,,CP overlap
+three_way_16k,attention_subgraph,16384,4,Ring,dual_end,BP baseline,none,none,4229000,0,,BP baseline; compute-only trace
+three_way_16k,attention_subgraph,16384,4,Ring,dual_end,serialized,Ring,Ring,4134676,1981676,,CSBP serialized
+three_way_16k,attention_subgraph,16384,4,Ring,dual_end,overlap,Ring,Ring,3882676,1981676,,CSBP overlap
+collective_8k_4rank,csbp_attention,8192,4,Ring,dual_end,overlap,Ring,Ring,1481968,996968,933968,4-rank 8K collective sweep
+collective_8k_4rank,csbp_attention,8192,4,Ring,dual_end,overlap,Halving-Doubling,Ring,1638180,1153180,1090180,4-rank 8K collective sweep
+collective_8k_4rank,csbp_attention,8192,4,Ring,dual_end,overlap,Ring,Halving-Doubling,1606740,1121740,1058740,4-rank 8K collective sweep
+collective_8k_4rank,csbp_attention,8192,4,Ring,dual_end,overlap,Halving-Doubling,Halving-Doubling,1762952,1277952,1214952,4-rank 8K collective sweep
+collective_16k_4rank,csbp_attention,16384,4,Ring,dual_end,overlap,Ring,Ring,3882676,1981676,1729676,4-rank 16K collective sweep with 8 blocks
+collective_16k_4rank,csbp_attention,16384,4,Ring,dual_end,overlap,Halving-Doubling,Ring,4195136,2294136,2042136,4-rank 16K collective sweep with 8 blocks
+collective_16k_4rank,csbp_attention,16384,4,Ring,dual_end,overlap,Ring,Halving-Doubling,4132232,2231232,1979232,4-rank 16K collective sweep with 8 blocks
+collective_16k_4rank,csbp_attention,16384,4,Ring,dual_end,overlap,Halving-Doubling,Halving-Doubling,4444692,2543692,2291692,4-rank 16K collective sweep with 8 blocks
+collective_scaling_16k_16block,csbp_attention,16384,4,Ring,dual_end,overlap,Ring,Ring,3945676,1981676,1855676,matched 4-rank 16-block control
+collective_scaling_16k_16block,csbp_attention,16384,4,Ring,dual_end,overlap,Halving-Doubling,Ring,4258136,2294136,2168136,matched 4-rank 16-block control
+collective_scaling_16k_16block,csbp_attention,16384,4,Ring,dual_end,overlap,Ring,Halving-Doubling,4195232,2231232,2105232,matched 4-rank 16-block control
+collective_scaling_16k_16block,csbp_attention,16384,4,Ring,dual_end,overlap,Halving-Doubling,Halving-Doubling,4507692,2543692,2417692,matched 4-rank 16-block control
+collective_scaling_16k_16block,csbp_attention,16384,8,Ring,dual_end,overlap,Ring,Ring,3315152,2326152,2263152,matched 8-rank 16-block case
+collective_scaling_16k_16block,csbp_attention,16384,8,Ring,dual_end,overlap,Halving-Doubling,Ring,4096248,3107248,3044248,matched 8-rank 16-block case
+collective_scaling_16k_16block,csbp_attention,16384,8,Ring,dual_end,overlap,Ring,Halving-Doubling,4033380,3044380,2981380,matched 8-rank 16-block case
+collective_scaling_16k_16block,csbp_attention,16384,8,Ring,dual_end,overlap,Halving-Doubling,Halving-Doubling,4814476,3825476,3762476,matched 8-rank 16-block case
+topology_16k_4rank,csbp_attention,16384,4,Ring,dual_end,overlap,Ring,Ring,3882676,1981676,1729676,physical Ring topology
+topology_16k_4rank,csbp_attention,16384,4,FullyConnected,dual_end,overlap,Ring,Ring,3882676,1981676,1729676,physical FullyConnected topology
+topology_16k_4rank,csbp_attention,16384,4,Switch,dual_end,overlap,Ring,Ring,5769676,3868676,3616676,physical Switch topology
+placement_bp_16k_16block,bp_attention,16384,4,Ring,dual_end_grouped,compute_only,none,none,4622000,0,,BP grouped baseline; observed max from run log
+placement_bp_16k_16block,bp_attention,16384,4,Ring,bp_greedy_minimax,compute_only,none,none,4058000,0,,BP greedy minimax; observed max from run log
+p2p_placement_16k_16block,csbp_p2p,16384,4,Ring,dual_end_grouped,overlap,point_to_point,aggregated_gradient,4624250,4623250,,grouped point-to-point placement
+p2p_placement_16k_16block,csbp_p2p,16384,4,Ring,dual_end_interleaved,overlap,point_to_point,aggregated_gradient,4780000,4779000,,interleaved point-to-point placement
+p2p_scheduling_16k_16block,csbp_p2p,16384,4,Ring,dual_end_grouped,serialized,point_to_point,aggregated_gradient,4750250,4750250,,grouped serialized point-to-point
+p2p_scheduling_16k_16block,csbp_p2p,16384,4,Ring,dual_end_grouped,overlap,point_to_point,aggregated_gradient,4624250,4623250,,grouped overlap point-to-point
+p2p_scheduling_16k_16block,csbp_p2p,16384,4,Ring,dual_end_interleaved,serialized,point_to_point,aggregated_gradient,4906000,4905000,,interleaved serialized point-to-point
+p2p_scheduling_16k_16block,csbp_p2p,16384,4,Ring,dual_end_interleaved,overlap,point_to_point,aggregated_gradient,4780000,4779000,,interleaved overlap point-to-point
