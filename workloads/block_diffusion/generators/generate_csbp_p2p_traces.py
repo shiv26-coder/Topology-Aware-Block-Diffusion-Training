@@ -176,7 +176,10 @@ def generate_variant(
     cfg: dict[str, Any],
     output_dir: Path,
     chakra: dict[str, Any],
+    schedule_mode: str,
 ) -> dict[str, Any]:
+    if schedule_mode not in {"overlap", "serialized"}:
+        raise ValueError("schedule_mode must be overlap or serialized")
     Node = chakra["Node"]
     AttributeProto = chakra["AttributeProto"]
     ranks = int(cfg["ranks"])
@@ -236,10 +239,15 @@ def generate_variant(
             next_id += 1
 
         corrupt_forward_id = next_id
+        # Overlap mode starts local corrupted attention while K/V transfers
+        # are in flight. Serialized mode waits for all forward receives.
+        corrupt_forward_deps = (
+            [] if schedule_mode == "overlap" else forward_recv_ids
+        )
         nodes.append(add_compute(
             Node, AttributeProto, next_id,
             f"{variant}_corrupted_attention_forward_rank_{rank}",
-            metrics["corrupt_forward_us"], (), chakra["COMP_NODE"]
+            metrics["corrupt_forward_us"], corrupt_forward_deps, chakra["COMP_NODE"]
         ))
         next_id += 1
 
@@ -295,7 +303,9 @@ def generate_variant(
                 Node, AttributeProto, next_id,
                 f"{variant}_gradient_send_{flow['src']}_to_{flow['dst']}",
                 chakra["COMM_SEND_NODE"], flow["src"], flow["dst"],
-                flow["bytes"], tag, [clean_backward_id]
+                flow["bytes"], tag,
+                ([clean_backward_id] if schedule_mode == "overlap"
+                 else [clean_backward_id, corrupt_backward_id])
             ))
             next_id += 1
 
@@ -340,6 +350,7 @@ def generate_variant(
 
     return {
         "workload_prefix": str(prefix),
+        "schedule_mode": schedule_mode,
         "ranks": ranks,
         "assignment": assignment,
         "flow_count": flow_count,
@@ -354,6 +365,12 @@ def main() -> int:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--schedule-mode",
+        choices=("overlap", "serialized", "both"),
+        default="both",
+        help="Generate the communication/computation overlap schedule, the serialized schedule, or both.",
+    )
     args = parser.parse_args()
 
     try:
@@ -415,19 +432,28 @@ def main() -> int:
                 "Each destination rank receives each distinct required clean K/V block once and caches it.",
                 "Reverse clean K/V gradients are aggregated once per source/destination pair.",
                 "Clean K/V data is ready before forward sends begin.",
-                "Forward corrupted attention can overlap with independent clean K/V transfers.",
+                "Overlap mode runs corrupted attention during independent clean K/V transfers and allows clean-gradient sends to overlap corrupted backward compute.",
+                "Serialized mode waits for all forward K/V receives before forward attention, and waits for both backward compute branches before gradient sends.",
                 "All compute durations are synthetic attention-pair estimates.",
             ],
             "variants": {},
         }
 
-        for name, assignment in variants.items():
+        schedule_modes = (
+            ["overlap", "serialized"]
+            if args.schedule_mode == "both"
+            else [args.schedule_mode]
+        )
+        for base_name, assignment in variants.items():
             forward, backward = build_flows(assignment, ranks, block_kv_bytes)
-            output["variants"][name] = generate_variant(
-                name, assignment, forward, backward, cfg, args.output_dir / "traces", chakra
-            )
-            output["variants"][name]["forward_flows"] = forward
-            output["variants"][name]["backward_flows"] = backward
+            for schedule_mode in schedule_modes:
+                name = f"{base_name}_{schedule_mode}"
+                output["variants"][name] = generate_variant(
+                    name, assignment, forward, backward, cfg,
+                    args.output_dir / "traces", chakra, schedule_mode
+                )
+                output["variants"][name]["forward_flows"] = forward
+                output["variants"][name]["backward_flows"] = backward
 
         args.output_dir.mkdir(parents=True, exist_ok=True)
         manifest_path = args.output_dir / "p2p_trace_manifest.json"
@@ -435,7 +461,7 @@ def main() -> int:
 
         print(f"P2P trace manifest: {manifest_path}")
         for name, variant in output["variants"].items():
-            print(f"\n{name}:")
+            print(f"\n{name} ({variant['schedule_mode']}):")
             print(f"  Forward source/destination flows: {len(variant['forward_flows'])}")
             print(f"  Reverse gradient flows: {len(variant['backward_flows'])}")
             print(f"  Rank traces: {variant['ranks']}")
