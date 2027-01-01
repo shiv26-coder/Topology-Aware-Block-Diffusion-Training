@@ -42,6 +42,8 @@ These are results within separate analytical trace models. Do not compare their 
 
 Start with:
 - [Consolidated experimental evaluation](docs/final_evaluation.md)
+- [Curated results table](results/curated_results.csv)
+- [Final plotting script](scripts/plot_final_results.py)
 - [Research plan](docs/research-plan.md)
 - [CP/BP/CSBP experiment](experiments/block_diffusion_three_way/README.md)
 - [Collective algorithm and rank scaling](experiments/collective_algorithm_comparison/README.md)
