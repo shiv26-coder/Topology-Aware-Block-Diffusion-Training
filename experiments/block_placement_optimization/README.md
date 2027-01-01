@@ -101,3 +101,79 @@ Inspect and preserve the exact per-rank block assignments from `placement_analys
 3. CSBP with dual-end grouped placement.
 
 Use the same 16K/16-block configuration, physical Ring network, collective implementations, and compute scaling. Compare makespan and per-rank finish time in ASTRA-Sim. Treat the analyzer's estimates as candidate-selection guidance only; ASTRA-Sim traces are needed to test the result.
+
+
+## ASTRA-Sim trace validation for selected placements
+
+The placement analyzer output identified these assignments for the 4-rank, 16-block case:
+
+**BP dual-end grouped reference**
+- Rank 0: blocks 1, 2, 15, 16
+- Rank 1: blocks 3, 4, 13, 14
+- Rank 2: blocks 5, 6, 11, 12
+- Rank 3: blocks 7, 8, 9, 10
+
+**BP greedy minimax candidate**
+- Rank 0: block 16
+- Rank 1: blocks 1, 14, 15
+- Rank 2: blocks 10, 11, 12, 13
+- Rank 3: blocks 2 through 9
+
+**CSBP dual-end grouped reference**
+- Rank 0: blocks 1, 2, 15, 16
+- Rank 1: blocks 3, 4, 13, 14
+- Rank 2: blocks 5, 6, 11, 12
+- Rank 3: blocks 7, 8, 9, 10
+
+The selected BP greedy minimax estimate is 4,043 us maximum rank compute, compared with 4,609 us for the dual-end BP reference. Its maximum K/V proxy is 68 MiB instead of 76 MiB. The CSBP dual-end reference has 2,077 us compute per rank and 32 MiB K/V per rank.
+
+These estimates are not simulation results. The next validation is to generate and run three Chakra workload variants using the exact assignments from `placement_analysis.json`.
+
+### Generate selected-placement traces
+
+On the Mac, update the project and copy the generator, config and placement-analysis JSON into the existing container:
+
+```bash
+cd ~/projects/Topology-Aware-Block-Diffusion-Training
+git pull --ff-only origin main
+
+docker exec astra-sim-latest mkdir -p /tmp/block-diffusion-placement
+
+docker cp workloads/block_diffusion/generators/generate_placement_traces.py \
+  astra-sim-latest:/tmp/block-diffusion-placement/
+
+docker cp workloads/block_diffusion/configs/placement_study_4rank_16block.json \
+  astra-sim-latest:/tmp/block-diffusion-placement/
+
+docker cp workloads/block_diffusion/generated/placement_study_4rank/placement_analysis.json \
+  astra-sim-latest:/tmp/block-diffusion-placement/
+```
+
+Inside Docker:
+
+```bash
+docker exec -it astra-sim-latest bash
+cd /app/astra-sim
+export PYTHONPATH=/app/astra-sim
+
+python3 -m py_compile /tmp/block-diffusion-placement/generate_placement_traces.py
+
+python3 /tmp/block-diffusion-placement/generate_placement_traces.py \
+  --config /tmp/block-diffusion-placement/placement_study_4rank_16block.json \
+  --analysis /tmp/block-diffusion-placement/placement_analysis.json \
+  --output-dir /tmp/block-diffusion-placement/generated
+```
+
+Expected: 12 rank traces, four for each of the three variants. The manifest prints the block assignment, compute estimate and K/V proxy for each rank.
+
+### Run the ASTRA-Sim comparison
+
+Use the same four-rank Ring network, Ring collective configuration and remote-memory configuration for every variant. Run these workload prefixes separately:
+
+- `/tmp/block-diffusion-placement/generated/traces/bp_dual_end_grouped/bp_dual_end_grouped`
+- `/tmp/block-diffusion-placement/generated/traces/bp_greedy_minimax/bp_greedy_minimax`
+- `/tmp/block-diffusion-placement/generated/traces/csbp_dual_end_grouped/csbp_dual_end_grouped`
+
+Compare maximum rank completion time (makespan), per-rank completion time, communication time and exposed communication. The two BP variants contain compute nodes only. The CSBP variant contains clean K/V AllGather and ReduceScatter nodes as well as compute nodes.
+
+Do not claim improvement based only on the placement analyzer. The claim must be supported by the ASTRA-Sim trace results. The experiment remains a single-attention-layer analytical model with synthetic compute durations, not a real GPU benchmark or complete training iteration.
