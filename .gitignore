@@ -18,6 +18,10 @@ results/raw/
 results/tmp/
 *.log
 
+# Allow explicitly curated experiment logs under experiment raw directories.
+!experiments/**/raw/*.log
+!experiments/**/raw/**/*.log
+
 # Editor / OS
 .DS_Store
 .idea/
