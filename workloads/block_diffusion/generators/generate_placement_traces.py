@@ -57,11 +57,12 @@ def create_compute_node(
     duration: int,
     dependencies: tuple[int, ...],
     rank: int,
+    comp_node_type: int,
 ) -> Any:
     node = Node()
     node.id = node_id
     node.name = f"{name}_rank_{rank}"
-    node.type = Node.COMP_NODE if hasattr(Node, "COMP_NODE") else 1
+    node.type = comp_node_type
     node.duration_micros = int(duration)
     node.ctrl_deps.extend(dependencies)
     node.attr.append(AttributeProto(name="is_cpu_op", bool_val=False))
@@ -118,19 +119,19 @@ def build_bp_nodes(
 
     return [
         create_compute_node(Node, Attr, 1, f"{variant}_clean_prefix_forward",
-                            clean_forward, (), rank),
+                            clean_forward, (), rank, chakra["COMP_NODE"]),
         create_compute_node(Node, Attr, 2, f"{variant}_corrupted_forward",
-                            corrupt_forward, (1,), rank),
+                            corrupt_forward, (1,), rank, chakra["COMP_NODE"]),
         create_compute_node(Node, Attr, 3, f"{variant}_attention_merge",
-                            merge_us, (2,), rank),
+                            merge_us, (2,), rank, chakra["COMP_NODE"]),
         create_compute_node(Node, Attr, 4, f"{variant}_backward_prepare",
-                            prepare_us, (3,), rank),
+                            prepare_us, (3,), rank, chakra["COMP_NODE"]),
         create_compute_node(Node, Attr, 5, f"{variant}_clean_prefix_backward",
-                            clean_backward, (4,), rank),
+                            clean_backward, (4,), rank, chakra["COMP_NODE"]),
         create_compute_node(Node, Attr, 6, f"{variant}_corrupted_backward",
-                            corrupt_backward, (5,), rank),
+                            corrupt_backward, (5,), rank, chakra["COMP_NODE"]),
         create_compute_node(Node, Attr, 7, f"{variant}_finalize",
-                            finalize_us, (6,), rank),
+                            finalize_us, (6,), rank, chakra["COMP_NODE"]),
     ]
 
 
@@ -173,27 +174,27 @@ def build_csbp_nodes(
         ),
         create_compute_node(
             Node, Attr, 2, "csbp_corrupted_attention_forward",
-            corrupt_forward, (), rank
+            corrupt_forward, (), rank, chakra["COMP_NODE"]
         ),
         create_compute_node(
             Node, Attr, 3, "csbp_clean_context_forward",
-            clean_forward, (1,), rank
+            clean_forward, (1,), rank, chakra["COMP_NODE"]
         ),
         create_compute_node(
             Node, Attr, 4, "csbp_attention_merge",
-            int(cfg.get("attention_merge_us", 5)), (2, 3), rank
+            int(cfg.get("attention_merge_us", 5)), (2, 3), rank, chakra["COMP_NODE"]
         ),
         create_compute_node(
             Node, Attr, 5, "csbp_backward_prepare",
-            int(cfg.get("backward_prepare_us", 5)), (4,), rank
+            int(cfg.get("backward_prepare_us", 5)), (4,), rank, chakra["COMP_NODE"]
         ),
         create_compute_node(
             Node, Attr, 6, "csbp_clean_context_backward",
-            clean_backward, (5,), rank
+            clean_backward, (5,), rank, chakra["COMP_NODE"]
         ),
         create_compute_node(
             Node, Attr, 7, "csbp_corrupted_attention_backward",
-            corrupt_backward, (5,), rank
+            corrupt_backward, (5,), rank, chakra["COMP_NODE"]
         ),
         create_collective_node(
             Node, Attr, 8, "csbp_backward_reduce_scatter",
@@ -202,7 +203,7 @@ def build_csbp_nodes(
         ),
         create_compute_node(
             Node, Attr, 9, "csbp_finalize",
-            int(cfg.get("finalize_us", 1)), (7, 8), rank
+            int(cfg.get("finalize_us", 1)), (7, 8), rank, chakra["COMP_NODE"]
         ),
     ]
 
