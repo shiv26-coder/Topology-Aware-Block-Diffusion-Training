@@ -70,3 +70,6 @@ Use the plan output to select:
 - the best CSBP candidate under the stated balance objective.
 
 Then generate matched Chakra traces for those selected assignments and verify the estimated placement effect in ASTRA-Sim. Hold sequence length, block count, rank count, topology, collective algorithm and communication payload model fixed during that simulation.
+
+
+The planner's estimated compute microseconds include both forward and backward attention, using the configured `backward_attention_multiplier`. They remain synthetic estimates based on attention-pair counts and are used only to compare placement candidates consistently.
