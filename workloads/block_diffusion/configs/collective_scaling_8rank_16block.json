@@ -1,0 +1,13 @@
+{
+  "ranks": 8,
+  "sequence_tokens": 16384,
+  "blocks": 16,
+  "kv_projection_width": 1024,
+  "bytes_per_element": 2,
+  "compute_us_per_million_attention_pairs": 10,
+  "backward_attention_multiplier": 2,
+  "attention_merge_us": 5,
+  "backward_prepare_us": 5,
+  "finalize_us": 1,
+  "notes": "Matched rank-scaling experiment: 16K sequence, 16 blocks, 1,024 tokens/block. The 4-rank and 8-rank runs change rank count only. Synthetic compute scaling is unchanged and is not calibrated GPU timing."
+}
