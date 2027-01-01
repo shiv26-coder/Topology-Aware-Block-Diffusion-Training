@@ -78,8 +78,14 @@ def clean_prefix_work(block: int, m: int) -> int:
 
 
 def duration_us(pair_count: int, cfg: dict[str, Any]) -> int:
+    """Estimate forward + backward attention compute from synthetic scaling."""
+    if pair_count == 0:
+        return 0
     scale = float(cfg["compute_us_per_million_attention_pairs"])
-    return max(1, math.ceil(pair_count * scale / MILLION)) if pair_count else 0
+    backward_multiplier = float(cfg["backward_attention_multiplier"])
+    forward_us = pair_count * scale / MILLION
+    total_attention_us = forward_us * (1.0 + backward_multiplier)
+    return max(1, math.ceil(total_attention_us))
 
 
 def contiguous_assignment(blocks: int, ranks: int) -> dict[str, list[int]]:
