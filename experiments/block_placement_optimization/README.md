@@ -73,3 +73,31 @@ Then generate matched Chakra traces for those selected assignments and verify th
 
 
 The planner's estimated compute microseconds include both forward and backward attention, using the configured `backward_attention_multiplier`. They remain synthetic estimates based on attention-pair counts and are used only to compare placement candidates consistently.
+
+
+## First 4-rank placement-analysis output
+
+Configuration: 16K sequence, 16 equal blocks (1,024 tokens each), 4 ranks. The table below transcribes the placement analyzer output. These are synthetic attention-work and K/V-storage estimates, not ASTRA-Sim simulation results.
+
+| Placement | BP max compute estimate | BP max K/V proxy | CSBP max compute estimate | CSBP compute imbalance |
+|---|---:|---:|---:|---:|
+| Contiguous | 5,364 us | 76 MiB | 3,587 us | 6.326 |
+| Round-robin | 4,798 us | 76 MiB | 2,454 us | 1.444 |
+| Dual-end grouped | 4,609 us | 76 MiB | 2,077 us | 1.000 |
+| Dual-end interleaved | 4,609 us | 76 MiB | 2,077 us | 1.000 |
+| CSBP greedy LPT | 4,609 us | 76 MiB | 2,077 us | 1.000 |
+| BP greedy minimax | 4,043 us | 68 MiB | 2,832 us | 2.858 |
+
+### Candidate selection
+
+- **BP:** `bp_greedy_minimax` is selected by the current model objective. Its predicted maximum compute falls from 4,609 us for dual-end grouped to 4,043 us (12.28% lower), and its maximum K/V storage proxy falls from 76 MiB to 68 MiB (10.53% lower). Its rank compute imbalance is still 2.858, so this candidate improves the maximum but does not fully balance the ranks.
+- **CSBP:** `dual_end_grouped` is selected as the paper-aligned baseline. It has a 2,077 us maximum compute estimate and 1.000 imbalance, meaning the model predicts equal compute across ranks. The interleaved and LPT variants tie on these aggregate CSBP metrics in this configuration.
+
+### Next validation
+
+Inspect and preserve the exact per-rank block assignments from `placement_analysis.json`. Then generate Chakra traces for:
+1. BP with the current dual-end grouped baseline;
+2. BP with `bp_greedy_minimax`;
+3. CSBP with dual-end grouped placement.
+
+Use the same 16K/16-block configuration, physical Ring network, collective implementations, and compute scaling. Compare makespan and per-rank finish time in ASTRA-Sim. Treat the analyzer's estimates as candidate-selection guidance only; ASTRA-Sim traces are needed to test the result.
