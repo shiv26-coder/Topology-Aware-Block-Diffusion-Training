@@ -1,0 +1,33 @@
+[2027-01-01 12:05:48.216] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 12:05:48.216] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 12:05:48.216] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 12:05:48.216] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 12:05:48.218] [workload] [info] sys[0] finished, 3968000 cycles, exposed communication 1878000 cycles.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[0]. Post statistics processing start.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[0]. Post statistics processing end.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[0], Wall time: 3968000
+[2027-01-01 12:05:48.218] [statistics] [info] sys[0], GPU time: 2090000
+[2027-01-01 12:05:48.218] [statistics] [info] sys[0], Comm time: 3967000
+[2027-01-01 12:05:48.218] [statistics] [info] sys[0], Total compute-communication overlap: 2089000
+[2027-01-01 12:05:48.218] [workload] [info] sys[2] finished, 4436750 cycles, exposed communication 2346750 cycles.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[2]. Post statistics processing start.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[2]. Post statistics processing end.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[2], Wall time: 4436750
+[2027-01-01 12:05:48.218] [statistics] [info] sys[2], Comm time: 4436750
+[2027-01-01 12:05:48.218] [statistics] [info] sys[2], GPU time: 2090000
+[2027-01-01 12:05:48.218] [statistics] [info] sys[2], Total compute-communication overlap: 2090000
+[2027-01-01 12:05:48.218] [workload] [info] sys[1] finished, 4749250 cycles, exposed communication 2659250 cycles.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[1]. Post statistics processing start.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[1]. Post statistics processing end.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[1], Wall time: 4749250
+[2027-01-01 12:05:48.218] [statistics] [info] sys[1], GPU time: 2090000
+[2027-01-01 12:05:48.218] [statistics] [info] sys[1], Comm time: 4749250
+[2027-01-01 12:05:48.218] [statistics] [info] sys[1], Total compute-communication overlap: 2090000
+[2027-01-01 12:05:48.218] [workload] [info] sys[3] finished, 4750250 cycles, exposed communication 2660250 cycles.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[3]. Post statistics processing start.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[3]. Post statistics processing end.
+[2027-01-01 12:05:48.218] [statistics] [info] sys[3], Wall time: 4750250
+[2027-01-01 12:05:48.218] [statistics] [info] sys[3], GPU time: 2090000
+[2027-01-01 12:05:48.218] [statistics] [info] sys[3], Comm time: 4749250
+[2027-01-01 12:05:48.218] [statistics] [info] sys[3], Total compute-communication overlap: 2089000
+[2027-01-01 12:05:48.218] [system] [warning] Exiting

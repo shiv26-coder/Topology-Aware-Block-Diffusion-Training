@@ -1,0 +1,25 @@
+[2027-01-01 09:33:32.842] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 09:33:32.842] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 09:33:32.842] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 09:33:32.842] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2027-01-01 09:33:32.844] [workload] [info] sys[3] finished, 2357000 cycles, exposed communication 0 cycles.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[3]. Post statistics processing start.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[3]. Post statistics processing end.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[3], Wall time: 2357000
+[2027-01-01 09:33:32.844] [statistics] [info] sys[3], GPU time: 2357000
+[2027-01-01 09:33:32.844] [workload] [info] sys[2] finished, 2987000 cycles, exposed communication 0 cycles.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[2]. Post statistics processing start.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[2]. Post statistics processing end.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[2], Wall time: 2987000
+[2027-01-01 09:33:32.844] [statistics] [info] sys[2], GPU time: 2987000
+[2027-01-01 09:33:32.844] [workload] [info] sys[1] finished, 3740000 cycles, exposed communication 0 cycles.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[1]. Post statistics processing start.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[1]. Post statistics processing end.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[1], Wall time: 3740000
+[2027-01-01 09:33:32.844] [statistics] [info] sys[1], GPU time: 3740000
+[2027-01-01 09:33:32.844] [workload] [info] sys[0] finished, 4622000 cycles, exposed communication 0 cycles.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[0]. Post statistics processing start.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[0]. Post statistics processing end.
+[2027-01-01 09:33:32.844] [statistics] [info] sys[0], Wall time: 4622000
+[2027-01-01 09:33:32.844] [statistics] [info] sys[0], GPU time: 4622000
+[2027-01-01 09:33:32.844] [system] [warning] Exiting

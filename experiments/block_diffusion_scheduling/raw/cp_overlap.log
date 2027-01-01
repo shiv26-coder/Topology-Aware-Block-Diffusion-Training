@@ -1,0 +1,33 @@
+[2026-12-31 19:13:20.115] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2026-12-31 19:13:20.115] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2026-12-31 19:13:20.115] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2026-12-31 19:13:20.115] [system::topology::RingTopology] [info] ring of node 0, id: 0 dimension: local total nodes in ring: 4 index in ring: 0 offset: 1 total nodes in ring: 4
+[2026-12-31 19:13:20.117] [workload] [info] sys[0] finished, 2202676 cycles, exposed communication 1781676 cycles.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[0]. Post statistics processing start.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[0]. Post statistics processing end.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[0], Wall time: 2202676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[0], GPU time: 421000
+[2026-12-31 19:13:20.117] [statistics] [info] sys[0], Comm time: 1981676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[0], Total compute-communication overlap: 200000
+[2026-12-31 19:13:20.117] [workload] [info] sys[1] finished, 2202676 cycles, exposed communication 1781676 cycles.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[1]. Post statistics processing start.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[1]. Post statistics processing end.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[1], Wall time: 2202676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[1], GPU time: 421000
+[2026-12-31 19:13:20.117] [statistics] [info] sys[1], Comm time: 1981676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[1], Total compute-communication overlap: 200000
+[2026-12-31 19:13:20.117] [workload] [info] sys[2] finished, 2202676 cycles, exposed communication 1781676 cycles.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[2]. Post statistics processing start.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[2]. Post statistics processing end.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[2], Wall time: 2202676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[2], GPU time: 421000
+[2026-12-31 19:13:20.117] [statistics] [info] sys[2], Comm time: 1981676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[2], Total compute-communication overlap: 200000
+[2026-12-31 19:13:20.117] [workload] [info] sys[3] finished, 2202676 cycles, exposed communication 1781676 cycles.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[3]. Post statistics processing start.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[3]. Post statistics processing end.
+[2026-12-31 19:13:20.117] [statistics] [info] sys[3], Wall time: 2202676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[3], GPU time: 421000
+[2026-12-31 19:13:20.117] [statistics] [info] sys[3], Comm time: 1981676
+[2026-12-31 19:13:20.117] [statistics] [info] sys[3], Total compute-communication overlap: 200000
+[2026-12-31 19:13:20.117] [system] [warning] Exiting
