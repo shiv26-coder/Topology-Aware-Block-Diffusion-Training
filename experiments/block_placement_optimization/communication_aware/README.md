@@ -71,3 +71,28 @@ The point-to-point model and the previous collective model are not automatically
 - Reverse K/V gradients are aggregated once per source/destination pair.
 - The model covers one attention-layer subgraph, not a complete training iteration.
 - ASTRA-Sim analytical cycles are not measured GPU time.
+
+
+## First optimizer output (January 1, 2027)
+
+The Mac-side planner evaluated 2,520 balanced complementary-pair assignments for four ranks and 16 blocks.
+
+| Placement | Estimated makespan | Maximum directional-link traffic | Total traffic, both directions | Byte-hops |
+|---|---:|---:|---:|---:|
+| Dual-end grouped | 6,111.532 us | 72 MiB | 288 MiB | 384 MiB |
+| Dual-end interleaved | 6,782.620 us | 84 MiB | 336 MiB | 448 MiB |
+| Communication-aware selected | 6,111.532 us | 72 MiB | 288 MiB | 384 MiB |
+
+The search selected the same rank assignment as the dual-end grouped baseline:
+- Rank 0: blocks 1, 2, 15, 16
+- Rank 1: blocks 3, 4, 13, 14
+- Rank 2: blocks 5, 6, 11, 12
+- Rank 3: blocks 7, 8, 9, 10
+
+Each rank's estimated compute is 2,077 us, communication service estimate is 4,034.532 us, and K/V storage proxy is 32 MiB.
+
+The interleaved assignment is 10.98% higher in estimated makespan and 16.67% higher in total traffic and byte-hops. Thus, the search did not discover a placement that improves on dual-end grouped under the current pair-preserving Ring communication model. This is a valid negative result, not an optimization win.
+
+The next validation step is to represent the same block-level K/V demand with explicit Chakra point-to-point SEND/RECV nodes and run it through ASTRA-Sim. This tests whether the block-level communication model behaves consistently with ASTRA-Sim's packet and routing model.
+
+The communication-aware planner and its exact selected mapping should be retained as an experiment artifact. Do not describe the result as a new superior placement.
