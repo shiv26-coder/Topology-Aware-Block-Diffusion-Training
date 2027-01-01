@@ -177,3 +177,46 @@ Use the same four-rank Ring network, Ring collective configuration and remote-me
 Compare maximum rank completion time (makespan), per-rank completion time, communication time and exposed communication. The two BP variants contain compute nodes only. The CSBP variant contains clean K/V AllGather and ReduceScatter nodes as well as compute nodes.
 
 Do not claim improvement based only on the placement analyzer. The claim must be supported by the ASTRA-Sim trace results. The experiment remains a single-attention-layer analytical model with synthetic compute durations, not a real GPU benchmark or complete training iteration.
+
+
+## First ASTRA-Sim placement-validation results
+
+All three selected placement variants were run using the same 4-rank Ring network, native Ring collective configuration and 16K/16-block workload model.
+
+### Observed completion times
+
+| Variant | Rank completion times visible in supplied log | Makespan used |
+|---|---|---:|
+| BP dual-end grouped | Rank 1: 3,740,000; Rank 0: 4,622,000 cycles (other rank lines are outside the supplied screenshot) | 4,622,000 cycles observed |
+| BP greedy minimax | Rank 3: 2,405,000; Rank 2: 3,725,000; Rank 1: 4,040,000; Rank 0: 4,058,000 | 4,058,000 cycles |
+| CSBP dual-end grouped | All four ranks: 3,945,676 | 3,945,676 cycles |
+
+The BP dual-end baseline has a visible rank finishing at 4,622,000 cycles. The complete raw log should be checked to confirm no other rank finishes later before treating that as the exact maximum.
+
+### Communication statistics
+
+| Variant | Communication time | Exposed communication |
+|---|---:|---:|
+| BP dual-end grouped | 0 cycles in BP compute-only trace | 0 cycles |
+| BP greedy minimax | 0 cycles in BP compute-only trace | 0 cycles |
+| CSBP dual-end grouped | 1,981,676 cycles | 1,855,676 cycles |
+
+### Initial placement result
+
+Using the observed 4,622,000-cycle BP dual-end completion and the 4,058,000-cycle BP greedy minimax completion, greedy minimax reduces the observed BP makespan by 564,000 cycles (12.20%).
+
+The BP greedy rank completion imbalance is 4,058,000 / 2,405,000 = 1.687x. Thus the candidate reduces the maximum completion time but is not perfectly balanced.
+
+CSBP dual-end grouped completes at 3,945,676 cycles in this run and uses communication. This is 112,324 cycles (2.77%) lower than the BP greedy makespan. This comparison is specific to the current synthetic attention-subgraph traces and does not mean CSBP will always outperform BP.
+
+The placement analyzer had predicted 4,043 us maximum BP compute for greedy minimax and 4,609 us for the dual-end reference. ASTRA-Sim's greedy BP makespan of 4,058,000 cycles and observed dual-end completion of 4,622,000 cycles are directionally consistent with those estimates, under the configured model.
+
+### Caveats and verification required
+
+- These are ASTRA-Sim analytical cycles for the modeled single attention-layer subgraph, not physical GPU timings or full training iteration time.
+- Compute durations are synthetic and derived from attention-pair counts.
+- BP traces are compute-only; their zero communication time does not imply the entire training system has no communication.
+- K/V storage figures remain estimates from the Python placement analysis, not memory usage measured by ASTRA-Sim.
+- The supplied screenshot does not show every BP dual-end rank line. Inspect `/tmp/block-diffusion-placement/results/bp_dual_end_grouped.log` to verify the maximum across all ranks before final reporting.
+
+The placement candidate should be preserved along with all raw logs and the generated placement manifest.
