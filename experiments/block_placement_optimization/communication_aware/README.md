@@ -1,87 +1,73 @@
-# Communication-aware block-to-GPU placement
+# CSBP point-to-point clean-context exchange
 
-## Goal
+## Purpose
 
-Extend the earlier compute-only placement heuristic by considering the clean-context K/V data dependencies between target blocks and clean blocks. The placement unit remains a complementary early/late pair so the paper's compute-balancing property is preserved.
+The communication-aware placement search evaluated 2,520 balanced assignments of complementary block pairs. Under its current communication model, it selected the same dual-end grouped assignment as the baseline. The interleaved alternative was worse. This experiment therefore validates the model with explicit point-to-point transfers instead of claiming that a new placement was found.
 
-The attention work model follows the equal-block formulas used in the project's earlier placement experiments:
-- Target attention work: `W_target(b) = b * M^2`
-- Clean causal attention work: `W_clean(b) = (b-1) * M^2 + M*(M+1)/2`
+## Optimizer result
 
-Pair each early block `b` with late block `B+1-b`. Each pair has equal combined target-plus-clean attention work for this model. With two pairs per rank, every rank receives equal compute work.
+For 4 ranks, 16 blocks and 16K sequence:
+- Dual-end grouped: estimated makespan 6,111.532 us; total bidirectional traffic 288 MiB; byte-hops 384 MiB.
+- Dual-end interleaved: estimated makespan 6,782.620 us; traffic 336 MiB; byte-hops 448 MiB.
+- Communication-aware selected: same assignment and values as dual-end grouped.
 
-## Communication model
+The selected mapping is:
+- Rank 0: blocks 1, 2, 15, 16
+- Rank 1: blocks 3, 4, 13, 14
+- Rank 2: blocks 5, 6, 11, 12
+- Rank 3: blocks 7, 8, 9, 10
 
-For every target block `b), its attention uses clean K/V from earlier blocks `c < b`.
+## Point-to-point traffic model
 
-The planner assumes:
-1. Each clean block has one owner: the rank assigned that block's complementary pair.
-2. A destination rank transfers each distinct clean K/V block it needs from its owner once, then caches it for all later target blocks on that rank.
-3. During backward, the destination aggregates the clean K/V gradients and sends one reverse transfer per source/destination pair.
-4. Messages use the shortest path on a bidirectional Ring. Equal-length route ties use clockwise.
+For every destination rank, the planner finds earlier clean blocks owned by another rank that are required by that destination's target blocks. Each distinct clean K/V block is transferred once per source/destination pair and cached at the destination.
 
-The K/V payload for one clean block is `2 * tokens_per_block * kv_projection_width * bytes_per_element`, accounting for K and V.
+Backward traffic reverses each source/destination flow. The destination rank aggregates gradients for the clean blocks and sends one reverse message to each owner.
 
-For each candidate placement the script estimates:
-- per-rank attention compute;
-- per-rank communication service time from bytes, bandwidth, latency and hop count;
-- maximum directional Ring-link traffic;
-- total traffic and byte-hops;
-- K/V storage proxy per rank.
+Each clean block payload is:
+`2 * tokens_per_block * kv_projection_width * bytes_per_element`
+(bytes for K and V).
 
-This is a block-level demand-graph approximation. It is more explicit than the earlier single AllGather abstraction, but caching and reverse-gradient aggregation are modeling assumptions that must be checked against the intended implementation.
+The trace generator creates matched Chakra SEND and RECV nodes with source, destination, size and tag attributes. The receiver-side clean-context attention waits for all incoming forward K/V messages. Backward gradient sends depend on clean-context backward computation. Finalization waits for local corrupted backward and incoming gradient receives.
 
-## Placement search
+This is an explicit point-to-point abstraction, not a claim that the paper's full implementation uses exactly this message protocol. The caching and gradient aggregation assumptions must be documented with results.
 
-The search enumerates every balanced allocation of complementary block pairs to rank IDs. For 16 blocks and four ranks, there are eight pairs and each rank receives two pairs. The search evaluates 2,520 labelled assignments.
+## Generate traces
 
-The objective is lexicographic:
-1. minimize the maximum rank's estimated compute plus communication service time;
-2. minimize peak directional Ring-link bytes;
-3. minimize total byte-hops;
-4. use a deterministic tie-break.
+Copy these files into the ASTRA-Sim container:
+- `workloads/block_diffusion/generators/generate_csbp_p2p_traces.py`
+- `workloads/block_diffusion/configs/communication_aware_placement_4rank_16block.json`
+- `workloads/block_diffusion/generated/communication_aware_placement_4rank/communication_aware_placement.json`
 
-The current grouped dual-end and interleaved dual-end assignments are retained as baselines.
-
-## Configuration
-
-`workloads/block_diffusion/configs/communication_aware_placement_4rank_16block.json`
-
-- 4 ranks
-- 16 blocks
-- 16,384 sequence tokens (1,024 tokens per block)
-- K/V width 1,024
-- BF16 element size (2 bytes)
-- bidirectional Ring with 50 GB/s and 500 ns
-- same synthetic compute scale and backward multiplier used in earlier placement studies
-
-## Run
-
-From the project root on macOS:
+Run inside `/app/astra-sim` with `PYTHONPATH=/app/astra-sim`:
 
 ```bash
-git pull --ff-only origin main
+python3 -m py_compile /tmp/block-diffusion-p2p/generate_csbp_p2p_traces.py
 
-python3 -m py_compile workloads/block_diffusion/generators/optimize_communication_aware_placement.py
-
-python3 workloads/block_diffusion/generators/optimize_communication_aware_placement.py \
-  --config workloads/block_diffusion/configs/communication_aware_placement_4rank_16block.json \
-  --output-dir workloads/block_diffusion/generated/communication_aware_placement_4rank
+python3 /tmp/block-diffusion-p2p/generate_csbp_p2p_traces.py \
+  --config /tmp/block-diffusion-p2p/communication_aware_placement_4rank_16block.json \
+  --plan /tmp/block-diffusion-p2p/communication_aware_placement.json \
+  --output-dir /tmp/block-diffusion-p2p/generated
 ```
 
-The script writes `communication_aware_placement.json` and prints baseline and selected-placement summaries. This is an analytical planning step only; it does not generate Chakra traces or run ASTRA-Sim.
+Expected: two variants with four rank traces each (8 ET files total).
 
 ## ASTRA-Sim validation
 
-The next stage is to generate matched point-to-point Chakra SEND/RECV nodes from the selected demand graph, using the same rank assignments, clean K/V message sizes and reverse gradient aggregation. The baseline dual-end grouped assignment and the communication-aware assignment must be run with the same four-rank Ring network, compute durations and dependencies.
+Run both variants using the same 4-rank Ring network, Ring_4chunks system config and no-memory-expansion config. The traces contain explicit SEND/RECV nodes rather than global AllGather/ReduceScatter nodes.
 
-Use the slowest rank finish time as makespan, and record per-rank completion, communication time and exposed communication. Do not claim optimization until ASTRA-Sim validates the candidate.
+Record:
+- per-rank finish time and makespan;
+- communication time and exposed communication;
+- number of messages and bytes per direction;
+- any trace parsing, tag matching or communication errors.
+
+The point-to-point model and the previous collective model are not automatically equivalent. Compare them as two communication abstractions and clearly state the different message/caching assumptions.
 
 ## Limitations
 
-- All compute times are synthetic estimates, not measured GPU kernel durations.
-- The communication cost estimator uses a simplified shortest-path Ring model. ASTRA-Sim is the validation authority for its own routing and contention model.
-- The clean K/V caching and reverse-gradient aggregation assumptions are explicit simplifications.
-- K/V storage excludes queries, hidden states, residuals, workspaces, optimizer state and allocator overhead.
-- This models one attention-layer forward/backward dependency graph, not a complete training iteration.
-- Results must not be described as physical GPU speedups or end-to-end training speedups.
+- Compute durations are synthetic attention-pair estimates.
+- K/V is assumed ready before forward sends.
+- Each clean block is sent once per source/destination pair and cached.
+- Reverse K/V gradients are aggregated once per source/destination pair.
+- The model covers one attention-layer subgraph, not a complete training iteration.
+- ASTRA-Sim analytical cycles are not measured GPU time.
