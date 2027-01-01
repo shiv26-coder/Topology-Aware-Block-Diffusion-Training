@@ -1,0 +1,14 @@
+{
+  "ranks": 4,
+  "blocks": 16,
+  "sequence_tokens": 16384,
+  "kv_projection_width": 1024,
+  "bytes_per_element": 2,
+  "bandwidth_gbps": 50,
+  "latency_ns": 500,
+  "compute_us_per_million_attention_pairs": 10,
+  "backward_attention_multiplier": 2,
+  "topology": "bidirectional_ring",
+  "placement_unit": "complementary block pair (b, B+1-b)",
+  "notes": "Communication-aware placement candidate analysis. Uses a block-level K/V demand graph with one-time clean-K/V caching per destination rank. All timing values are analytical estimates, not measured GPU timings."
+}
