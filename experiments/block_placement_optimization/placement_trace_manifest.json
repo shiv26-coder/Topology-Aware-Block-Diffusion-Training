@@ -1,0 +1,178 @@
+{
+  "model": "block_diffusion_placement_comparison",
+  "ranks": 4,
+  "blocks": 16,
+  "sequence_tokens": 16384,
+  "variants": {
+    "bp_dual_end_grouped": {
+      "workload_prefix": "/tmp/block-diffusion-placement/generated/traces/bp_dual_end_grouped/bp_dual_end_grouped",
+      "ranks": 4,
+      "strategy": "block_parallelism",
+      "placement": "dual_end_grouped",
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_dual_end_grouped/bp_dual_end_grouped.0.et",
+          "blocks": [
+            1,
+            2,
+            15,
+            16
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 4609,
+          "kv_storage_mib": 76.0
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_dual_end_grouped/bp_dual_end_grouped.1.et",
+          "blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 3728,
+          "kv_storage_mib": 68.0
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_dual_end_grouped/bp_dual_end_grouped.2.et",
+          "blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 2973,
+          "kv_storage_mib": 60.0
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_dual_end_grouped/bp_dual_end_grouped.3.et",
+          "blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 2344,
+          "kv_storage_mib": 52.0
+        }
+      }
+    },
+    "bp_greedy_minimax": {
+      "workload_prefix": "/tmp/block-diffusion-placement/generated/traces/bp_greedy_minimax/bp_greedy_minimax",
+      "ranks": 4,
+      "strategy": "block_parallelism",
+      "placement": "bp_greedy_minimax",
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_greedy_minimax/bp_greedy_minimax.0.et",
+          "blocks": [
+            16
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 4043,
+          "kv_storage_mib": 64.0
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_greedy_minimax/bp_greedy_minimax.1.et",
+          "blocks": [
+            1,
+            14,
+            15
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 4027,
+          "kv_storage_mib": 68.0
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_greedy_minimax/bp_greedy_minimax.2.et",
+          "blocks": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 3713,
+          "kv_storage_mib": 64.0
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/bp_greedy_minimax/bp_greedy_minimax.3.et",
+          "blocks": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "nodes": 7,
+          "estimated_compute_us": 2391,
+          "kv_storage_mib": 64.0
+        }
+      }
+    },
+    "csbp_dual_end_grouped": {
+      "workload_prefix": "/tmp/block-diffusion-placement/generated/traces/csbp_dual_end_grouped/csbp_dual_end_grouped",
+      "ranks": 4,
+      "strategy": "context_sharded_block_parallelism",
+      "placement": "dual_end_grouped",
+      "rank_traces": {
+        "0": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/csbp_dual_end_grouped/csbp_dual_end_grouped.0.et",
+          "blocks": [
+            1,
+            2,
+            15,
+            16
+          ],
+          "nodes": 9,
+          "estimated_compute_us": 2077,
+          "kv_storage_mib": 32.0
+        },
+        "1": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/csbp_dual_end_grouped/csbp_dual_end_grouped.1.et",
+          "blocks": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "nodes": 9,
+          "estimated_compute_us": 2077,
+          "kv_storage_mib": 32.0
+        },
+        "2": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/csbp_dual_end_grouped/csbp_dual_end_grouped.2.et",
+          "blocks": [
+            5,
+            6,
+            11,
+            12
+          ],
+          "nodes": 9,
+          "estimated_compute_us": 2077,
+          "kv_storage_mib": 32.0
+        },
+        "3": {
+          "trace": "/tmp/block-diffusion-placement/generated/traces/csbp_dual_end_grouped/csbp_dual_end_grouped.3.et",
+          "blocks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "nodes": 9,
+          "estimated_compute_us": 2077,
+          "kv_storage_mib": 32.0
+        }
+      }
+    }
+  },
+  "trace_count": 12,
+  "synthetic_compute_assumptions": true
+}
