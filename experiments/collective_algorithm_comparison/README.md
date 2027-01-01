@@ -149,3 +149,8 @@ The comparison baseline is the previously recorded 8K CSBP-overlap Ring/Ring run
 
 Against the recorded Ring/Ring baseline, the completion-time increases are 10.54%, 8.42%, and 18.96%, respectively. This agrees in direction with the 16K sweep: Ring/Ring is currently the best observed configuration at both sequence lengths, but the 8K control needs log verification.
 
+
+
+## Verified 8K Ring/Ring control
+
+The Ring/Ring control was rerun on the 8K CSBP-overlap workload after the original `ring_both.log` was found to contain no result. The subsequent terminal output confirms all four ranks completed at 1,481,968 cycles, with 996,968 communication cycles and 933,968 exposed communication cycles. This confirms the control value used in the 8K comparison table.
