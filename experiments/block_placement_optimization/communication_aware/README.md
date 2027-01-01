@@ -96,3 +96,36 @@ The interleaved assignment is 10.98% higher in estimated makespan and 16.67% hig
 The next validation step is to represent the same block-level K/V demand with explicit Chakra point-to-point SEND/RECV nodes and run it through ASTRA-Sim. This tests whether the block-level communication model behaves consistently with ASTRA-Sim's packet and routing model.
 
 The communication-aware planner and its exact selected mapping should be retained as an experiment artifact. Do not describe the result as a new superior placement.
+
+
+## ASTRA-Sim point-to-point validation results
+
+Two four-rank CSBP point-to-point variants were executed using the same 16K/16-block configuration and 4-rank Ring network.
+
+### Per-rank completion
+
+| Placement | Rank 0 | Rank 1 | Rank 2 | Rank 3 | Makespan |
+|---|---:|---:|---:|---:|---:|
+| Dual-end grouped | 3,842,000 | 4,623,250 | 4,310,750 | 4,624,250 | 4,624,250 |
+| Dual-end interleaved | 4,076,375 | 4,466,500 | 4,779,000 | 4,780,000 | 4,780,000 |
+
+### Communication time
+
+| Placement | Rank 0 | Rank 1 | Rank 2 | Rank 3 |
+|---|---:|---:|---:|---:|
+| Dual-end grouped | 3,841,000 | 4,623,250 | 4,310,750 | 4,623,250 |
+| Dual-end interleaved | 4,075,375 | 4,466,500 | 4,779,000 | 4,779,000 |
+
+### Result
+
+Dual-end grouped finishes 155,750 cycles earlier than dual-end interleaved, a 3.26% lower makespan relative to the interleaved result. The observed ranking is consistent with the communication-aware planner, which also ranked grouped ahead of interleaved. The ASTRA-Sim difference is smaller than the planner's estimated difference, so report the simulated 3.26% result—not the planner's predicted percentage—as the measured result of this analytical experiment.
+
+The point-to-point traces show large communication times relative to makespan, indicating that communication is a major cost in this simplified model. The makespan is determined by rank 3 for grouped placement and rank 3 for interleaved placement.
+
+### Interpretation limits
+
+- These are analytical ASTRA-Sim cycles, not physical GPU timings.
+- Compute durations are synthetic attention-pair estimates.
+- The trace assumes each destination receives each distinct required clean K/V block once and caches it; reverse clean K/V gradients are aggregated once per source/destination pair.
+- The point-to-point experiment is a distinct communication abstraction from the earlier AllGather/ReduceScatter runs. Their raw times should not be directly compared as if they modelled identical protocols.
+- This demonstrates that, under the current point-to-point communication model, grouped dual-end placement is preferable to the interleaved alternative. It does not show that the communication-aware search found an assignment better than the existing grouped baseline.
