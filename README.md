@@ -1,104 +1,56 @@
 # Topology-Aware Block Diffusion Training
 
-Research implementation for **Topology-Aware Communication Optimisation for Distributed Block Diffusion Language Model Training**, using [ASTRA-Sim](https://github.com/astra-sim/astra-sim) as the communication-system simulator.
+Research prototype for **Topology-Aware Communication Optimization for Distributed Block Diffusion Language Model Training**, using [ASTRA-Sim](https://github.com/astra-sim/astra-sim) as an analytical communication-system simulator.
 
 ## Research objective
 
-Characterise the communication requirements of distributed training workloads and investigate topology-aware mechanisms that reduce communication overhead and end-to-end simulated training iteration time.
+Characterise the communication requirements of block-parallel diffusion language-model training, then investigate topology-aware collective communication, GPU/block placement and communication scheduling to reduce simulated training iteration time.
 
-The project studies three workload families:
+Dense Transformer and Mixture-of-Experts (MoE) are comparison context. The current implemented experiments focus on block-diffusion attention communication (CP, BP and CSBP). Basic collective microbenchmarks include AllReduce, All-to-All and ReduceScatter, but full Dense Transformer and MoE training traces are not yet claimed as complete.
 
-1. **Dense Transformer** — a conventional distributed-training baseline, with communication determined by the selected data-, tensor-, and/or pipeline-parallel strategy.
-2. **Mixture of Experts (MoE)** — an expert-routing baseline, including token dispatch and combine traffic commonly modelled with All-to-All communication.
-3. **Block diffusion language models** — the primary research target, with block-local computation and shared clean-context dependencies.
+## Implemented work
 
-Transformer and MoE are comparison workloads. The principal research contribution is expected to be the characterisation and optimization of block-diffusion communication, including GPU placement, topology-aware collective choices, and communication scheduling.
+- ASTRA-Sim analytical congestion-aware backend integrated as a pinned dependency.
+- CP, BP and CSBP attention-subgraph traces with serialized and overlap variants.
+- 8K and 16K sequence-length comparisons.
+- Ring, Switch and Fully Connected physical topology sensitivity.
+- Ring versus Halving-Doubling AllGather and ReduceScatter comparisons.
+- Matched 4-rank and 8-rank collective scaling for a 16K/16-block workload.
+- Compute-only placement analysis, including BP greedy minimax.
+- Communication-aware search over 2,520 balanced complementary block-pair assignments.
+- Chakra point-to-point clean K/V and reverse-gradient SEND/RECV traces.
+- Serialized versus overlap scheduling experiments for two point-to-point placements.
 
-## Research questions
+## Current best tested configuration
 
-- How do communication volume, message sizes, collective frequency, and dependency structure differ across dense Transformer, MoE, and block-diffusion workloads?
-- How do network topology, link bandwidth, latency, and contention affect communication completion time?
-- Can topology-aware GPU/block placement reduce communication cost while preserving required dependencies?
-- Which collective and scheduling choices are effective for the communication patterns under study?
-- How much can communication/computation overlap reduce simulated iteration time?
-- How do the results change with GPU count, sequence length, block count, context length, and model/workload parameters?
+For the tested 4-rank, 16K/16-block point-to-point CSBP abstraction, dual-end grouped placement with overlap has the lowest makespan among the four tested placement/schedule combinations: **4,624,250 analytical cycles**. It is 3.26% lower than dual-end interleaved with overlap. The schedule overlap reduces makespan by 2.65% versus grouped serialized execution.
 
-## Workload and communication scope
+For the collective-based CSBP attention-subgraph experiments, Ring AllGather + Ring ReduceScatter was the fastest tested combination at 8K and 16K and at both four and eight ranks.
 
-| Workload family | Communication patterns to model | Role in this study |
-|---|---|---|
-| Dense Transformer | AllReduce, AllGather, ReduceScatter, and any additional collectives required by the chosen parallelism strategy | Conventional baseline |
-| MoE | All-to-All token dispatch and combine; additional collectives where required by the chosen training strategy | Expert-routing baseline |
-| Block diffusion | Context-dependent communication; candidate AllGather/ReduceScatter patterns for context-sharded execution, plus required synchronisation | Primary optimisation target |
+These are results within separate analytical trace models. Do not compare their absolute cycle counts across models as if the communication protocol and workload graph were identical.
 
-These are modelling targets, not assumptions that every implementation uses every listed collective. Each trace must document its parallelism strategy, tensor sizes, participants, dependencies, and collective semantics.
+## Important limitations
 
-## Proposed methodology
+- Compute durations are synthetic attention-pair estimates, not measured GPU kernel timings.
+- The experiments model a single attention-layer forward/backward subgraph, not a complete training iteration.
+- K/V memory is an estimate and excludes other activations and runtime allocations.
+- The point-to-point K/V cache and gradient-aggregation protocol is an explicit modelling assumption.
+- The congestion-aware analytical backend is not a physical GPU/NCCL benchmark.
+- Full Dense Transformer and MoE end-to-end traces remain outside the completed experimental scope.
 
-1. **Verify the reference algorithm.** Record the exact block-diffusion algorithm, block assignment, forward/backward dependencies, and communication semantics from the selected research paper before encoding them.
-2. **Establish baselines.** Build reproducible dense Transformer and MoE communication traces, followed by block-diffusion baselines such as Block Parallelism and Context-Sharded Block Parallelism where supported by the reference method.
-3. **Characterise traffic.** Measure bytes transferred, message sizes/counts, per-rank communication, collective duration, and dependency-induced waiting.
-4. **Model topologies.** Compare supported ASTRA-Sim network configurations under documented link bandwidth and latency assumptions.
-5. **Optimize placement and communication.** Evaluate topology-aware rank/block/expert placement, collective choices, and dependency-aware schedules.
-6. **Evaluate overlap and scaling.** Compare serialised and overlapped schedules, then vary GPU count, workload size, and network parameters.
-7. **Report reproducibly.** Preserve configurations, scripts, raw outputs, analysis code, and plots. Report simulated metrics separately from hardware measurements.
+## Reproducing the evaluation
 
-## Metrics
+Start with:
+- [Consolidated experimental evaluation](docs/final_evaluation.md)
+- [Research plan](docs/research-plan.md)
+- [CP/BP/CSBP experiment](experiments/block_diffusion_three_way/README.md)
+- [Collective algorithm and rank scaling](experiments/collective_algorithm_comparison/README.md)
+- [Physical topology sensitivity](experiments/topology_sensitivity/README.md)
+- [Block placement and point-to-point scheduling](experiments/block_placement_optimization/communication_aware/README.md)
 
-- Simulated iteration time and communication time
-- Communication volume and message count
-- Per-rank communication and load imbalance
-- Network/link utilization and congestion indicators available from the simulator
-- Communication exposed on the critical path
-- Scaling with rank count and workload size
-
-## Simulator and interpretation limits
-
-ASTRA-Sim is used to model distributed workload communication and network behaviour. Results from the analytical backend are **simulation results**, not direct measurements of CUDA kernels, GPU execution, or NCCL on physical clusters. Compute durations and dependencies must be represented explicitly in the workload model and their assumptions documented. Hardware validation, if later available, should be reported as a separate experiment.
-
-The ASTRA-Sim source should be pinned to a specific upstream commit or release when integrated. Keep its license and attribution intact. Do not copy or modify upstream source silently.
-
-## Repository layout
-
-```text
-.
-├── workloads/
-│   ├── transformer/
-│   ├── moe/
-│   └── block_diffusion/
-├── communication/
-│   ├── collectives/
-│   └── schedules/
-├── topology/
-├── placement/
-├── experiments/
-├── results/
-├── scripts/
-├── docs/
-└── tests/
-```
-
-Directories will gain implementation-specific files as the ASTRA-Sim trace format and experiment conventions are inspected.
-
-## Reproducibility
-
-Every experiment should include:
-- workload and topology configuration;
-- simulator version/commit and build/backend details;
-- rank count, message sizes, bandwidth and latency assumptions;
-- command used to run the experiment;
-- raw simulator output and analysis script;
-- a short interpretation, including limitations.
-
-Do not compare results unless the workload size, simulator settings, and measurement units are clearly stated.
-
-## Current status
-
-This repository currently establishes the research scope and planned structure. The simulator integration, workload traces, topology-aware algorithms, and evaluation results are **not yet implemented**.
+For each experiment, preserve the exact config, ASTRA-Sim revision, command, Chakra trace manifest, raw output, and a statement of the assumptions. Use the maximum rank completion time as distributed makespan.
 
 ## References
 
 - [ASTRA-Sim](https://github.com/astra-sim/astra-sim)
-- [Block Parallelism for Efficient Distributed Long-Context Diffusion Language Model Training](https://arxiv.org/abs/2609.19242) 
-
-
+- [Block Parallelism for Efficient Distributed Long-Context Diffusion Language Model Training](https://arxiv.org/abs/2609.19242)
