@@ -129,3 +129,53 @@ The point-to-point traces show large communication times relative to makespan, i
 - The trace assumes each destination receives each distinct required clean K/V block once and caches it; reverse clean K/V gradients are aggregated once per source/destination pair.
 - The point-to-point experiment is a distinct communication abstraction from the earlier AllGather/ReduceScatter runs. Their raw times should not be directly compared as if they modelled identical protocols.
 - This demonstrates that, under the current point-to-point communication model, grouped dual-end placement is preferable to the interleaved alternative. It does not show that the communication-aware search found an assignment better than the existing grouped baseline.
+
+
+## Next: controlled communication-scheduling comparison
+
+The point-to-point generator now supports two dependency schedules via `--schedule-mode`:
+
+- **overlap:** corrupted attention forward runs independently while clean K/V SEND/RECV operations proceed. In backward, aggregated clean-gradient sends can start after clean-context backward while corrupted backward continues.
+- **serialized:** forward attention waits for all required incoming clean K/V receives. Backward gradient sends wait for both clean-context and corrupted backward compute to finish.
+
+This changes only graph dependencies. The placements, message sizes, source/destination pairs, tags, compute durations, network and system configuration remain fixed.
+
+### Generate both schedule modes
+
+Pull the latest generator on the Mac and copy it into the container:
+
+```bash
+cd ~/projects/Topology-Aware-Block-Diffusion-Training
+git pull --ff-only origin main
+
+docker cp workloads/block_diffusion/generators/generate_csbp_p2p_traces.py \
+  astra-sim-latest:/tmp/block-diffusion-p2p/
+```
+
+Inside the container:
+
+```bash
+docker exec -it astra-sim-latest bash
+cd /app/astra-sim
+export PYTHONPATH=/app/astra-sim
+
+python3 -m py_compile /tmp/block-diffusion-p2p/generate_csbp_p2p_traces.py
+
+python3 /tmp/block-diffusion-p2p/generate_csbp_p2p_traces.py \
+  --config /tmp/block-diffusion-p2p/communication_aware_placement_4rank_16block.json \
+  --plan /tmp/block-diffusion-p2p/communication_aware_placement.json \
+  --output-dir /tmp/block-diffusion-p2p/scheduling \
+  --schedule-mode both
+```
+
+Expected: 16 rank traces (2 placements x 2 schedule modes x 4 ranks).
+
+### Run schedule variants
+
+Use the same ASTRA-Sim executable, `Ring_4chunks.json`, `Ring_4npus.yml`, and `no_memory_expansion.json` for every variant. Workload prefixes appear in `scheduling/p2p_trace_manifest.json`:
+- `dual_end_grouped_p2p_overlap`
+- `dual_end_grouped_p2p_serialized`
+- `dual_end_interleaved_p2p_overlap`
+- `dual_end_interleaved_p2p_serialized`
+
+Record maximum rank completion time, per-rank completion, communication time and exposed communication. For each placement compare overlap against serialized. This isolates the scheduling effect under the explicit point-to-point model.
